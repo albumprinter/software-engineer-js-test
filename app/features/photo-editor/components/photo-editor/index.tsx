@@ -8,8 +8,6 @@ export const PhotoEditor = () => {
 
   const {drawImageToCanvas} = useDrawCanvasImage(canvasRef);
 
-  const imageRef = useRef<HTMLImageElement | null>(null);
-
   async function handlePhotoMove(moveBy: { x: number, y: number }) {
     const currentPhoto = printDescription.canvas.photo;
 
@@ -85,10 +83,6 @@ export const PhotoEditor = () => {
           const img = new Image();
           img.src = reader.result as string;
           img.onload = () => {
-
-            // store for redrawing during drag
-            imageRef.current = img;
-
             const canvas = canvasRef.current;
             if (!canvas) return;
 
