@@ -2,6 +2,8 @@ import {useRef} from "react";
 import {usePrintDescription} from '@/features/photo-editor/contexts/printDescriptionContext'
 import {convertTPhotoToHTMLImage} from "@/helpers/convertTPhotoToHTMLImage";
 import {useDrawCanvasImage} from "@/features/photo-editor/hooks/useDrawCanvasImage";
+import {printDescriptionToInches} from '@/helpers/inchesUtils'
+import {downloadFileInBrowser} from "@/helpers/downloadFileInBrowser";
 
 export const PhotoEditor = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,6 +64,18 @@ export const PhotoEditor = () => {
     },
   ]
 
+
+  const handleConfigExport = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+    const convertedPrintDescription = printDescriptionToInches(
+      printDescription
+    )
+
+    try {
+      downloadFileInBrowser(JSON.stringify(convertedPrintDescription, null, 2), 'print-description.json', 'application/json')
+    } catch (error) {
+      alert(`Error exporting print description ${error.message}`)
+    }
+  }
 
   const handleConfigUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
@@ -148,7 +162,7 @@ export const PhotoEditor = () => {
                 key={idx} onClick={btn.handler}>{btn.title}</button>
             ))}
 
-            <button>
+            <button onClick={handleConfigExport}>
               export photo config
             </button>
           </div>
