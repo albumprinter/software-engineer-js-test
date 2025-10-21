@@ -1,0 +1,64 @@
+import React, {createContext, useState, useContext, ReactNode} from 'react';
+import {TPhoto, TPrintDescription} from '@/types';
+import {appConfig} from '@/config'
+
+// Interface for the context value
+interface PrintDescriptionContextType {
+  printDescription: TPrintDescription;
+  updateCanvasPhoto: (photo: Partial<TPhoto>) => void;
+}
+
+const defaultPrintDescription = {
+  canvas: {
+    width: appConfig.CANVAS_WIDTH_INCHES * appConfig.PIXELS_PER_INCH, // Default width in inches
+    height: appConfig.CANVAS_HEIGHT_PIXELS * appConfig.PIXELS_PER_INCH, // Default height in inches
+    photo: null
+  }
+} satisfies TPrintDescription;
+
+// Create context with a default value
+const PrintDescriptionContext = createContext<PrintDescriptionContextType>({
+  printDescription: defaultPrintDescription,
+  updateCanvasPhoto: () => {
+  },
+});
+
+interface PrintDescriptionProviderProps {
+  children: ReactNode;
+}
+
+export const PrintDescriptionProvider = ({children}: PrintDescriptionProviderProps) => {
+  // this state holds all the data in pixels, not inches
+  const [printDescription, setPrintDescription] = useState<TPrintDescription>(defaultPrintDescription);
+
+  const updateCanvasPhoto = (photoUpdates: Partial<TPhoto>) => {
+    const newPhoto = {
+      ...(printDescription.canvas.photo ?? {}),
+      ...photoUpdates
+    } as TPhoto;
+
+    setPrintDescription(prev => ({
+      ...prev,
+      canvas: {
+        ...prev.canvas,
+        photo: newPhoto
+      }
+    }));
+  };
+
+
+  return (
+    <PrintDescriptionContext.Provider
+      value={{
+        printDescription,
+        updateCanvasPhoto,
+      }}
+    >
+      {children}
+    </PrintDescriptionContext.Provider>
+  );
+};
+
+export const usePrintDescription = () => useContext(PrintDescriptionContext);
+
+export default PrintDescriptionContext;
