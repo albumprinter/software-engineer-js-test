@@ -12,5 +12,5 @@ export const appConfig = {
   /**
    * Specifies the height of the canvas in inches
    * */
-  CANVAS_HEIGHT_PIXELS: 10,
+  CANVAS_HEIGHT_INCHES: 10,
 }

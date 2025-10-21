@@ -1,14 +1,6 @@
 import {appConfig} from '@/config'
 import {TPrintDescription} from "@/types";
 
-export function inchesToPixels(inches: number) {
-  return inches * appConfig.PIXELS_PER_INCH;
-}
-
-export function pixelsToInches(pixels: number) {
-  return pixels / appConfig.PIXELS_PER_INCH;
-}
-
 export function printDescriptionToInches(printDescription: TPrintDescription): TPrintDescription {
   return {
     canvas: {
@@ -40,3 +32,13 @@ export function printDescriptionToPixels(printDescription: TPrintDescription): T
     }
   } satisfies TPrintDescription;
 }
+
+
+export function inchesToPixels(inches: number) {
+  return inches * appConfig.PIXELS_PER_INCH;
+}
+
+export function pixelsToInches(pixels: number) {
+  return pixels / appConfig.PIXELS_PER_INCH;
+}
+

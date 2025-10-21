@@ -6,12 +6,13 @@ import {appConfig} from '@/config'
 interface PrintDescriptionContextType {
   printDescription: TPrintDescription;
   updateCanvasPhoto: (photo: Partial<TPhoto>) => void;
+  updatePrintDescription: (printDescription: TPrintDescription) => void;
 }
 
 const defaultPrintDescription = {
   canvas: {
     width: appConfig.CANVAS_WIDTH_INCHES * appConfig.PIXELS_PER_INCH, // Default width in inches
-    height: appConfig.CANVAS_HEIGHT_PIXELS * appConfig.PIXELS_PER_INCH, // Default height in inches
+    height: appConfig.CANVAS_HEIGHT_INCHES * appConfig.PIXELS_PER_INCH, // Default height in inches
     photo: null
   }
 } satisfies TPrintDescription;
@@ -21,6 +22,9 @@ const PrintDescriptionContext = createContext<PrintDescriptionContextType>({
   printDescription: defaultPrintDescription,
   updateCanvasPhoto: () => {
   },
+  updatePrintDescription: () => {
+
+  }
 });
 
 interface PrintDescriptionProviderProps {
@@ -47,11 +51,17 @@ export const PrintDescriptionProvider = ({children}: PrintDescriptionProviderPro
   };
 
 
+  const updatePrintDescription = (printDescription: TPrintDescription) => {
+    setPrintDescription(printDescription)
+  }
+
+
   return (
     <PrintDescriptionContext.Provider
       value={{
         printDescription,
         updateCanvasPhoto,
+        updatePrintDescription
       }}
     >
       {children}

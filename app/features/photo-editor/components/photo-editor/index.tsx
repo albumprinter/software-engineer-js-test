@@ -2,12 +2,13 @@ import {useRef} from "react";
 import {usePrintDescription} from '@/features/photo-editor/contexts/printDescriptionContext'
 import {convertTPhotoToHTMLImage} from "@/helpers/convertTPhotoToHTMLImage";
 import {useDrawCanvasImage} from "@/features/photo-editor/hooks/useDrawCanvasImage";
-import {printDescriptionToInches} from '@/helpers/inchesUtils'
+import {printDescriptionToInches, printDescriptionToPixels} from '@/helpers/inchesUtils'
 import {downloadFileInBrowser} from "@/helpers/downloadFileInBrowser";
+import {validatePrintDescriptionStructure} from "@/helpers/validatePrintDescriptionStructure";
 
 export const PhotoEditor = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const {printDescription, updateCanvasPhoto} = usePrintDescription();
+  const {printDescription, updateCanvasPhoto, updatePrintDescription} = usePrintDescription();
 
   const {drawImageToCanvas} = useDrawCanvasImage(canvasRef);
 
@@ -70,6 +71,8 @@ export const PhotoEditor = () => {
       printDescription
     )
 
+    console.log('exporting print description', convertedPrintDescription)
+
     try {
       downloadFileInBrowser(JSON.stringify(convertedPrintDescription, null, 2), 'print-description.json', 'application/json')
     } catch (error) {
@@ -78,8 +81,52 @@ export const PhotoEditor = () => {
   }
 
   const handleConfigUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
 
-  }
+    const file = files[0];
+    const reader = new FileReader();
+
+    reader.onload = async (event) => {
+      try {
+        const jsonContent = event.target?.result as string;
+        const parsedData = JSON.parse(jsonContent);
+
+        // Validate the structure
+        const validation = validatePrintDescriptionStructure(parsedData);
+
+        if (!validation.valid) {
+          alert(`Invalid print description format: ${validation.error}`);
+          return;
+        }
+
+        const newPrintDescription = printDescriptionToPixels(parsedData);
+
+
+        updatePrintDescription(newPrintDescription);
+
+        const importedPhoto = newPrintDescription.canvas.photo;
+
+        // Use the parsed data
+        if (importedPhoto) {
+          // If there's a photo in the config, draw it
+          const imageElement = await convertTPhotoToHTMLImage(importedPhoto);
+
+          const photoDetails = drawImageToCanvas(
+            imageElement,
+            {
+              offsetX: importedPhoto.x,
+              offsetY: importedPhoto.y
+            }
+          );
+        }
+      } catch (error) {
+        alert(`Error loading configuration: ${error.message}`);
+      }
+    };
+
+    reader.readAsText(file);
+  };
 
   // Update the handlePhotoUpload to store the image reference
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -112,8 +159,6 @@ export const PhotoEditor = () => {
                 center: true
               }
             );
-
-            console.log('photo details', photoDetails)
 
             // Update the context with the image details
             updateCanvasPhoto({
