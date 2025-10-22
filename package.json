@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "fmt": "npx @biomejs/biome format --write ./app",
+    "fmt": "npx @biomejs/biome check --write ./app && npx @biomejs/biome format --write ./app",
     "lint": "npx @biomejs/biome lint ./app",
     "test": "yarn test:unit && yarn test:integration",
     "test:unit": "vitest app",

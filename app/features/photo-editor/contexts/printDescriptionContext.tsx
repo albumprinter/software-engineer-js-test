@@ -1,6 +1,11 @@
-import React, { createContext, useState, useContext, ReactNode } from "react";
-import { TPhoto, TPrintDescription } from "@/types";
+import React, {
+  createContext,
+  type ReactNode,
+  useContext,
+  useState,
+} from "react";
 import { appConfig } from "@/config";
+import type { TPhoto, TPrintDescription } from "@/types";
 
 // Interface for the context value
 interface PrintDescriptionContextType {

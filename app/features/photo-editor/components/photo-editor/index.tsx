@@ -1,16 +1,15 @@
-import {useRef} from "react";
-import {usePrintDescription} from "@/features/photo-editor/contexts/printDescriptionContext";
-import {convertTPhotoToHTMLImage} from "@/helpers/convertTPhotoToHTMLImage";
-import {useDrawCanvasImage} from "@/features/photo-editor/hooks/useDrawCanvasImage";
+import { useRef } from "react";
+import { usePrintDescription } from "@/features/photo-editor/contexts/printDescriptionContext";
+import { useDrawCanvasImage } from "@/features/photo-editor/hooks/useDrawCanvasImage";
+import { convertTPhotoToHTMLImage } from "@/helpers/convertTPhotoToHTMLImage";
+import { downloadFileInBrowser } from "@/helpers/downloadFileInBrowser";
 import {
   printDescriptionToInches,
   printDescriptionToPixels,
 } from "@/helpers/inchesUtils";
-import {downloadFileInBrowser} from "@/helpers/downloadFileInBrowser";
-import {validatePrintDescriptionStructure} from "@/helpers/validatePrintDescriptionStructure";
+import { validatePrintDescriptionStructure } from "@/helpers/validatePrintDescriptionStructure";
 
-interface PhotoEditorProps {
-}
+type PhotoEditorProps = {};
 
 type TPoint = {
   x: number;
@@ -19,10 +18,10 @@ type TPoint = {
 
 export const PhotoEditor = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const {printDescription, updateCanvasPhoto, updatePrintDescription} =
+  const { printDescription, updateCanvasPhoto, updatePrintDescription } =
     usePrintDescription();
 
-  const {drawImageToCanvas} = useDrawCanvasImage(canvasRef);
+  const { drawImageToCanvas } = useDrawCanvasImage(canvasRef);
 
   async function handlePhotoMove(moveBy: TPoint) {
     const currentPhoto = printDescription.canvas.photo;
@@ -57,22 +56,22 @@ export const PhotoEditor = () => {
     {
       testId: "photo-editor-move-left-button",
       title: "<",
-      handler: () => handlePhotoMove({x: -10, y: 0}),
+      handler: () => handlePhotoMove({ x: -10, y: 0 }),
     },
     {
       testId: "photo-editor-move-right-button",
       title: ">",
-      handler: () => handlePhotoMove({x: 10, y: 0}),
+      handler: () => handlePhotoMove({ x: 10, y: 0 }),
     },
     {
       testId: "photo-editor-move-top-button",
       title: "^",
-      handler: () => handlePhotoMove({x: 0, y: -10}),
+      handler: () => handlePhotoMove({ x: 0, y: -10 }),
     },
     {
       testId: "photo-editor-move-down-button",
       title: "v",
-      handler: () => handlePhotoMove({x: 0, y: 10}),
+      handler: () => handlePhotoMove({ x: 0, y: 10 }),
     },
   ];
 
@@ -186,7 +185,7 @@ export const PhotoEditor = () => {
     } else {
       alert(
         "Unsupported file type. Please upload a JPEG, PNG, GIF, or WEBP image.",
-      )
+      );
     }
   };
 

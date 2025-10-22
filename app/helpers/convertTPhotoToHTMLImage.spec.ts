@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { TPhoto } from "@/types";
 import { convertTPhotoToHTMLImage } from "./convertTPhotoToHTMLImage";
-import { TPhoto } from "@/types";
-import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 
 describe("convertTPhotoToHTMLImage", () => {
   let originalImage: typeof Image;

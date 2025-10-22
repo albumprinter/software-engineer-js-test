@@ -1,5 +1,5 @@
 import { appConfig } from "@/config";
-import { TPrintDescription } from "@/types";
+import type { TPrintDescription } from "@/types";
 
 export function printDescriptionToInches(
   printDescription: TPrintDescription,

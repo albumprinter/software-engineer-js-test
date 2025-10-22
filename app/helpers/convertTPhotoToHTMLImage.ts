@@ -1,4 +1,4 @@
-import { TPhoto } from "@/types";
+import type { TPhoto } from "@/types";
 
 /**
  * Converts a TPhoto object to an HTMLImageElement

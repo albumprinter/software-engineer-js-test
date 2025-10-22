@@ -1,6 +1,6 @@
-import { PhotoEditor } from "@/features/photo-editor/components/photo-editor/index";
 import { act, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { PhotoEditor } from "@/features/photo-editor/components/photo-editor/index";
 
 describe("PhotoEditor", () => {
   beforeEach(() => {

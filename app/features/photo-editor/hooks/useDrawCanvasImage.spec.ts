@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useDrawCanvasImage } from "./useDrawCanvasImage";
-import { vi, describe, it, expect, beforeEach } from "vitest";
 
 describe("useDrawCanvasImage", () => {
   let mockCanvasRef: { current: HTMLCanvasElement | null };
