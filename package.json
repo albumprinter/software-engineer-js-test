@@ -9,9 +9,10 @@
     "preview": "vite preview",
     "fmt": "npx @biomejs/biome format --write ./app",
     "lint": "npx @biomejs/biome lint ./app",
-    "test": "yarn test:unit && yarn test:e2e",
+    "test": "yarn test:unit && yarn test:integration",
     "test:unit": "vitest app",
-    "test:integration": "vitest tests/integration"
+    "test:integration": "vitest tests/integration",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.6",
@@ -25,6 +26,7 @@
     "@types/react-dom": "^18.0.9",
     "@vitejs/plugin-react": "^5.0.4",
     "@vitest/ui": "^3.2.4",
+    "husky": "^9.1.7",
     "jsdom": "^27.0.1",
     "sass-embedded": "^1.93.2",
     "typescript": "^4.9.4",
