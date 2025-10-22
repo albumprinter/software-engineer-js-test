@@ -1,4 +1,6 @@
-export function useDrawCanvasImage(canvas?: React.RefObject<HTMLCanvasElement>) {
+export function useDrawCanvasImage(
+  canvas?: React.RefObject<HTMLCanvasElement>,
+) {
   interface DrawResult {
     // width and height in pixels
     width: number;
@@ -9,8 +11,7 @@ export function useDrawCanvasImage(canvas?: React.RefObject<HTMLCanvasElement>) 
     y: number;
   }
 
-  const defaultDrawResult = {width: 0, height: 0, x: 0, y: 0};
-
+  const defaultDrawResult = { width: 0, height: 0, x: 0, y: 0 };
 
   /**
    * Calculates dimensions and positions for drawing an image on canvas
@@ -18,12 +19,12 @@ export function useDrawCanvasImage(canvas?: React.RefObject<HTMLCanvasElement>) 
   const calculateImageDimensions = (
     photo: HTMLImageElement,
     canvasWidth: number,
-    canvasHeight: number
+    canvasHeight: number,
   ) => {
     const canvasRatio = canvasWidth / canvasHeight;
     const photoRatio = photo.width / photo.height;
 
-    let sourceWidth, sourceHeight;
+    let sourceWidth: number, sourceHeight: number;
 
     if (photoRatio > canvasRatio) {
       // Photo is wider than canvas proportionally
@@ -31,23 +32,23 @@ export function useDrawCanvasImage(canvas?: React.RefObject<HTMLCanvasElement>) 
       sourceWidth = photo.height * canvasRatio;
       const maxOffsetX = photo.width - sourceWidth;
 
-      return {sourceWidth, sourceHeight, maxOffsetX, maxOffsetY: 0};
+      return { sourceWidth, sourceHeight, maxOffsetX, maxOffsetY: 0 };
     } else {
       // Photo is taller than canvas proportionally
       sourceWidth = photo.width;
       sourceHeight = photo.width / canvasRatio;
       const maxOffsetY = photo.height - sourceHeight;
 
-      return {sourceWidth, sourceHeight, maxOffsetX: 0, maxOffsetY};
+      return { sourceWidth, sourceHeight, maxOffsetX: 0, maxOffsetY };
     }
-  }
+  };
 
   /**
    * Core draw function that handles both initial and movement drawing
    */
   const drawImageToCanvas = (
     photo: HTMLImageElement,
-    options: { offsetX?: number; offsetY?: number; center?: boolean } = {}
+    options: { offsetX?: number; offsetY?: number; center?: boolean } = {},
   ): DrawResult => {
     if (!canvas?.current) return defaultDrawResult;
 
@@ -58,7 +59,7 @@ export function useDrawCanvasImage(canvas?: React.RefObject<HTMLCanvasElement>) 
     const canvasWidth = canvas.current.width;
     const canvasHeight = canvas.current.height;
 
-    const {sourceWidth, sourceHeight, maxOffsetX, maxOffsetY} =
+    const { sourceWidth, sourceHeight, maxOffsetX, maxOffsetY } =
       calculateImageDimensions(photo, canvasWidth, canvasHeight);
 
     // Calculate offset based on options
@@ -77,16 +78,18 @@ export function useDrawCanvasImage(canvas?: React.RefObject<HTMLCanvasElement>) 
 
     ctx.drawImage(
       photo,
-      x, y,
-      sourceWidth, sourceHeight,
-      0, 0,
-      canvasWidth, canvasHeight
+      x,
+      y,
+      sourceWidth,
+      sourceHeight,
+      0,
+      0,
+      canvasWidth,
+      canvasHeight,
     );
 
-    return {width: photo.width, height: photo.height, x, y};
+    return { width: photo.width, height: photo.height, x, y };
   };
 
-
-  return {drawImageToCanvas};
+  return { drawImageToCanvas };
 }
-

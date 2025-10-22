@@ -1,8 +1,8 @@
-import {convertTPhotoToHTMLImage} from './convertTPhotoToHTMLImage';
-import {TPhoto} from "@/types";
-import {vi, describe, it, expect, beforeEach, afterEach} from 'vitest';
+import { convertTPhotoToHTMLImage } from "./convertTPhotoToHTMLImage";
+import { TPhoto } from "@/types";
+import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 
-describe('convertTPhotoToHTMLImage', () => {
+describe("convertTPhotoToHTMLImage", () => {
   let originalImage: typeof Image;
   let mockImage: any;
 
@@ -12,9 +12,9 @@ describe('convertTPhotoToHTMLImage', () => {
 
     // Create mock image
     mockImage = {
-      src: '',
+      src: "",
       onload: null,
-      onerror: null
+      onerror: null,
     };
 
     // Mock Image constructor
@@ -26,14 +26,14 @@ describe('convertTPhotoToHTMLImage', () => {
     global.Image = originalImage;
   });
 
-  it('should create an Image with the correct src', async () => {
+  it("should create an Image with the correct src", async () => {
     const mockPhoto: TPhoto = {
-      id: '123',
-      src: 'test-image-url.jpg',
+      id: "123",
+      src: "test-image-url.jpg",
       width: 100,
       height: 100,
       x: 0,
-      y: 0
+      y: 0,
     };
 
     const promise = convertTPhotoToHTMLImage(mockPhoto);

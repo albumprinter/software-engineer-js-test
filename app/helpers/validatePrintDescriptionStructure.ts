@@ -1,20 +1,22 @@
-import {TPrintDescription} from "@/types";
-import {z} from "zod";
+import { TPrintDescription } from "@/types";
+import { z } from "zod";
 
 // Define Zod schema for TPrintDescription
 const TPrintDescriptionSchema = z.object({
   canvas: z.object({
     width: z.number(),
     height: z.number(),
-    photo: z.object({
-      id: z.string(),
-      src: z.string(),
-      width: z.number(),
-      height: z.number(),
-      x: z.number(),
-      y: z.number()
-    }).nullable()
-  })
+    photo: z
+      .object({
+        id: z.string(),
+        src: z.string(),
+        width: z.number(),
+        height: z.number(),
+        x: z.number(),
+        y: z.number(),
+      })
+      .nullable(),
+  }),
 });
 
 /**
@@ -33,9 +35,9 @@ export function validatePrintDescriptionStructure(data: unknown): {
     const formattedError = result.error.issues[0];
     return {
       valid: false,
-      error: `${formattedError.path.join('.')}: ${formattedError.message}`
+      error: `${formattedError.path.join(".")}: ${formattedError.message}`,
     };
   }
 
-  return {valid: true};
+  return { valid: true };
 }

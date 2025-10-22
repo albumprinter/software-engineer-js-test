@@ -1,8 +1,8 @@
-import {describe, it, expect} from 'vitest';
-import {validatePrintDescriptionStructure} from './validatePrintDescriptionStructure';
+import { describe, it, expect } from "vitest";
+import { validatePrintDescriptionStructure } from "./validatePrintDescriptionStructure";
 
-describe('validatePrintDescriptionStructure', () => {
-  it('should validate a correct print description', () => {
+describe("validatePrintDescriptionStructure", () => {
+  it("should validate a correct print description", () => {
     const validInput = {
       canvas: {
         width: 1000,
@@ -13,9 +13,9 @@ describe('validatePrintDescriptionStructure', () => {
           width: 500,
           height: 400,
           x: 50,
-          y: 75
-        }
-      }
+          y: 75,
+        },
+      },
     };
 
     const result = validatePrintDescriptionStructure(validInput);
@@ -23,7 +23,7 @@ describe('validatePrintDescriptionStructure', () => {
     expect(result.error).toBeUndefined();
   });
 
-  it('should invalidate incorrect print description', () => {
+  it("should invalidate incorrect print description", () => {
     const invalidInput = {
       canvas: {
         width: "1000", // should be number
@@ -34,13 +34,13 @@ describe('validatePrintDescriptionStructure', () => {
           width: 500,
           height: 400,
           x: 50,
-          y: 75
-        }
-      }
+          y: 75,
+        },
+      },
     };
 
     const result = validatePrintDescriptionStructure(invalidInput);
     expect(result.valid).toBe(false);
-    expect(result.error).toContain('width');
+    expect(result.error).toContain("width");
   });
 });

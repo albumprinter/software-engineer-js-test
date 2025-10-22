@@ -18,6 +18,12 @@
       "recommended": true,
       "correctness": {
         "useUniqueElementIds": "off"
+      },
+      "a11y": {
+        "useButtonType": "off"
+      },
+      "suspicious": {
+        "noEmptyInterface": "warn"
       }
     }
   },
@@ -30,7 +36,8 @@
     "enabled": true,
     "actions": {
       "source": {
-        "organizeImports": "on"
+        "organizeImports": "on",
+        "recommended": true
       }
     }
   }

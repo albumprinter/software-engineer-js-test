@@ -9,11 +9,10 @@ export interface TPhoto {
   y: number;
 }
 
-
 export interface TPrintDescription {
   canvas: {
     width: number;
     height: number;
-    photo: TPhoto | null
+    photo: TPhoto | null;
   };
-};
+}

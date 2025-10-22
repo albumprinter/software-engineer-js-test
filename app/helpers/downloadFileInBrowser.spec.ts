@@ -1,13 +1,13 @@
-import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest';
-import {downloadFileInBrowser} from './downloadFileInBrowser';
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { downloadFileInBrowser } from "./downloadFileInBrowser";
 
-describe('downloadFileInBrowser', () => {
+describe("downloadFileInBrowser", () => {
   // Mock elements and browser APIs
-  const mockUrl = 'blob:https://example.com/mock-blob';
+  const mockUrl = "blob:https://example.com/mock-blob";
   const mockLink = {
-    href: '',
-    download: '',
-    click: vi.fn()
+    href: "",
+    download: "",
+    click: vi.fn(),
   };
 
   beforeEach(() => {
@@ -23,7 +23,7 @@ describe('downloadFileInBrowser', () => {
     // Mock Blob constructor
     global.Blob = vi.fn().mockImplementation((content, options) => ({
       content,
-      options
+      options,
     }));
   });
 
@@ -31,28 +31,30 @@ describe('downloadFileInBrowser', () => {
     vi.clearAllMocks();
   });
 
-  it('should create a blob with the correct content and MIME type', () => {
-    const testData = 'test data';
-    const filename = 'test.txt';
-    const mimeType = 'text/plain';
+  it("should create a blob with the correct content and MIME type", () => {
+    const testData = "test data";
+    const filename = "test.txt";
+    const mimeType = "text/plain";
 
     downloadFileInBrowser(testData, filename, mimeType);
 
-    expect(global.Blob).toHaveBeenCalledWith([testData], {type: mimeType});
+    expect(global.Blob).toHaveBeenCalledWith([testData], { type: mimeType });
   });
 
-  it('should use default MIME type when not specified', () => {
-    const testData = 'test data';
-    const filename = 'test.json';
+  it("should use default MIME type when not specified", () => {
+    const testData = "test data";
+    const filename = "test.json";
 
     downloadFileInBrowser(testData, filename);
 
-    expect(global.Blob).toHaveBeenCalledWith([testData], {type: 'application/json'});
+    expect(global.Blob).toHaveBeenCalledWith([testData], {
+      type: "application/json",
+    });
   });
 
-  it('should create object URL, download file, and then revoke URL', () => {
-    const testData = 'test data';
-    const filename = 'test.txt';
+  it("should create object URL, download file, and then revoke URL", () => {
+    const testData = "test data";
+    const filename = "test.txt";
 
     downloadFileInBrowser(testData, filename);
 
@@ -68,12 +70,14 @@ describe('downloadFileInBrowser', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith(mockUrl);
   });
 
-  it('should handle object data correctly', () => {
-    const testObject = {key: 'value'};
-    const filename = 'test.json';
+  it("should handle object data correctly", () => {
+    const testObject = { key: "value" };
+    const filename = "test.json";
 
     downloadFileInBrowser(testObject, filename);
 
-    expect(global.Blob).toHaveBeenCalledWith([testObject], {type: 'application/json'});
+    expect(global.Blob).toHaveBeenCalledWith([testObject], {
+      type: "application/json",
+    });
   });
 });

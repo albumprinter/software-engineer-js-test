@@ -1,6 +1,6 @@
-import React, {createContext, useState, useContext, ReactNode} from 'react';
-import {TPhoto, TPrintDescription} from '@/types';
-import {appConfig} from '@/config'
+import React, { createContext, useState, useContext, ReactNode } from "react";
+import { TPhoto, TPrintDescription } from "@/types";
+import { appConfig } from "@/config";
 
 // Interface for the context value
 interface PrintDescriptionContextType {
@@ -13,55 +13,54 @@ const defaultPrintDescription = {
   canvas: {
     width: appConfig.CANVAS_WIDTH_INCHES * appConfig.PIXELS_PER_INCH, // Default width in inches
     height: appConfig.CANVAS_HEIGHT_INCHES * appConfig.PIXELS_PER_INCH, // Default height in inches
-    photo: null
-  }
+    photo: null,
+  },
 } satisfies TPrintDescription;
 
 // Create context with a default value
 const PrintDescriptionContext = createContext<PrintDescriptionContextType>({
   printDescription: defaultPrintDescription,
-  updateCanvasPhoto: () => {
-  },
-  updatePrintDescription: () => {
-
-  }
+  updateCanvasPhoto: () => {},
+  updatePrintDescription: () => {},
 });
 
 interface PrintDescriptionProviderProps {
   children: ReactNode;
 }
 
-export const PrintDescriptionProvider = ({children}: PrintDescriptionProviderProps) => {
+export const PrintDescriptionProvider = ({
+  children,
+}: PrintDescriptionProviderProps) => {
   // this state holds all the data in pixels, not inches
-  const [printDescription, setPrintDescription] = useState<TPrintDescription>(defaultPrintDescription);
+  const [printDescription, setPrintDescription] = useState<TPrintDescription>(
+    defaultPrintDescription,
+  );
 
   const updateCanvasPhoto = (photoUpdates: Partial<TPhoto>) => {
     const newPhoto = {
       ...(printDescription.canvas.photo ?? {}),
-      ...photoUpdates
+      ...photoUpdates,
     } as TPhoto;
 
-    setPrintDescription(prev => ({
+    setPrintDescription((prev) => ({
       ...prev,
       canvas: {
         ...prev.canvas,
-        photo: newPhoto
-      }
+        photo: newPhoto,
+      },
     }));
   };
 
-
   const updatePrintDescription = (printDescription: TPrintDescription) => {
-    setPrintDescription(printDescription)
-  }
-
+    setPrintDescription(printDescription);
+  };
 
   return (
     <PrintDescriptionContext.Provider
       value={{
         printDescription,
         updateCanvasPhoto,
-        updatePrintDescription
+        updatePrintDescription,
       }}
     >
       {children}

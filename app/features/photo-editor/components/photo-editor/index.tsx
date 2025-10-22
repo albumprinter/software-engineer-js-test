@@ -1,18 +1,30 @@
 import {useRef} from "react";
-import {usePrintDescription} from '@/features/photo-editor/contexts/printDescriptionContext'
+import {usePrintDescription} from "@/features/photo-editor/contexts/printDescriptionContext";
 import {convertTPhotoToHTMLImage} from "@/helpers/convertTPhotoToHTMLImage";
 import {useDrawCanvasImage} from "@/features/photo-editor/hooks/useDrawCanvasImage";
-import {printDescriptionToInches, printDescriptionToPixels} from '@/helpers/inchesUtils'
+import {
+  printDescriptionToInches,
+  printDescriptionToPixels,
+} from "@/helpers/inchesUtils";
 import {downloadFileInBrowser} from "@/helpers/downloadFileInBrowser";
 import {validatePrintDescriptionStructure} from "@/helpers/validatePrintDescriptionStructure";
 
+interface PhotoEditorProps {
+}
+
+type TPoint = {
+  x: number;
+  y: number;
+};
+
 export const PhotoEditor = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const {printDescription, updateCanvasPhoto, updatePrintDescription} = usePrintDescription();
+  const {printDescription, updateCanvasPhoto, updatePrintDescription} =
+    usePrintDescription();
 
   const {drawImageToCanvas} = useDrawCanvasImage(canvasRef);
 
-  async function handlePhotoMove(moveBy: { x: number, y: number }) {
+  async function handlePhotoMove(moveBy: TPoint) {
     const currentPhoto = printDescription.canvas.photo;
 
     if (!currentPhoto) return;
@@ -28,57 +40,60 @@ export const PhotoEditor = () => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const imageElement = await convertTPhotoToHTMLImage(
-      currentPhoto
-    )
+    const imageElement = await convertTPhotoToHTMLImage(currentPhoto);
 
-    const photoDetails = drawImageToCanvas(
-      imageElement,
-      {
-        offsetX: newOffsetX,
-        offsetY: newOffsetY
-      }
-    );
+    const photoDetails = drawImageToCanvas(imageElement, {
+      offsetX: newOffsetX,
+      offsetY: newOffsetY,
+    });
 
     // Update the context with the new position
     updateCanvasPhoto({
-      ...photoDetails
+      ...photoDetails,
     });
   }
 
   const buttons = [
     {
-      title: '<',
-      handler: () => handlePhotoMove({x: -10, y: 0})
+      testId: "photo-editor-move-left-button",
+      title: "<",
+      handler: () => handlePhotoMove({x: -10, y: 0}),
     },
     {
-      title: '>',
-      handler: () => handlePhotoMove({x: 10, y: 0})
+      testId: "photo-editor-move-right-button",
+      title: ">",
+      handler: () => handlePhotoMove({x: 10, y: 0}),
     },
     {
-      title: '^',
-      handler: () => handlePhotoMove({x: 0, y: -10})
+      testId: "photo-editor-move-top-button",
+      title: "^",
+      handler: () => handlePhotoMove({x: 0, y: -10}),
     },
     {
-      title: 'v',
-      handler: () => handlePhotoMove({x: 0, y: 10})
+      testId: "photo-editor-move-down-button",
+      title: "v",
+      handler: () => handlePhotoMove({x: 0, y: 10}),
     },
-  ]
+  ];
 
+  const handleConfigExport = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ) => {
+    const convertedPrintDescription =
+      printDescriptionToInches(printDescription);
 
-  const handleConfigExport = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-    const convertedPrintDescription = printDescriptionToInches(
-      printDescription
-    )
-
-    console.log('exporting print description', convertedPrintDescription)
+    console.log("exporting print description", convertedPrintDescription);
 
     try {
-      downloadFileInBrowser(JSON.stringify(convertedPrintDescription, null, 2), 'print-description.json', 'application/json')
+      downloadFileInBrowser(
+        JSON.stringify(convertedPrintDescription, null, 2),
+        "print-description.json",
+        "application/json",
+      );
     } catch (error) {
-      alert(`Error exporting print description ${error.message}`)
+      alert(`Error exporting print description ${error.message}`);
     }
-  }
+  };
 
   const handleConfigUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -102,7 +117,6 @@ export const PhotoEditor = () => {
 
         const newPrintDescription = printDescriptionToPixels(parsedData);
 
-
         updatePrintDescription(newPrintDescription);
 
         const importedPhoto = newPrintDescription.canvas.photo;
@@ -112,13 +126,10 @@ export const PhotoEditor = () => {
           // If there's a photo in the config, draw it
           const imageElement = await convertTPhotoToHTMLImage(importedPhoto);
 
-          const photoDetails = drawImageToCanvas(
-            imageElement,
-            {
-              offsetX: importedPhoto.x,
-              offsetY: importedPhoto.y
-            }
-          );
+          drawImageToCanvas(imageElement, {
+            offsetX: importedPhoto.x,
+            offsetY: importedPhoto.y,
+          });
         }
       } catch (error) {
         alert(`Error loading configuration: ${error.message}`);
@@ -134,49 +145,50 @@ export const PhotoEditor = () => {
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    // check if file is valid Image
-    switch (file.type) {
-      case "image/jpeg":
-      case "image/png":
-      case "image/gif":
-      case "image/webp":
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.src = reader.result as string;
-          img.onload = () => {
-            const canvas = canvasRef.current;
-            if (!canvas) return;
 
-            const ctx = canvas.getContext("2d");
-            if (!ctx) return;
+    const validImageTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+    ];
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (validImageTypes.includes(file.type)) {
+      const reader = new FileReader();
 
-            // Draw the image and get its details
-            const photoDetails = drawImageToCanvas(
-              img, {
-                center: true
-              }
-            );
+      reader.onload = () => {
+        const img = new Image();
+        img.src = reader.result as string;
+        img.onload = () => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
 
-            // Update the context with the image details
-            updateCanvasPhoto({
-              id: Math.random().toString(36).substr(2, 9),
-              src: img.src,
-              ...photoDetails
-            });
-          };
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          // Draw the image and get its details
+          const photoDetails = drawImageToCanvas(img, {
+            center: true,
+          });
+
+          // Update the context with the image details
+          updateCanvasPhoto({
+            id: Math.random().toString(36).substr(2, 9),
+            src: img.src,
+            ...photoDetails,
+          });
         };
-        reader.readAsDataURL(file);
-        break;
-      default:
-        // Handle unsupported file types
-        console.error("Unsupported file type:", file.type);
-        break;
-    }
-  }
+      };
 
+      reader.readAsDataURL(file);
+    } else {
+      alert(
+        "Unsupported file type. Please upload a JPEG, PNG, GIF, or WEBP image.",
+      )
+    }
+  };
 
   return (
     <>
@@ -187,7 +199,11 @@ export const PhotoEditor = () => {
           <label htmlFor="fileSelector">Upload Images</label>
           <input
             accept="image/jpeg, image/png, image/gif, image/webp"
-            data-testid="photo-editor-file-input" type="file" id="fileSelector" onChange={handlePhotoUpload}/>
+            data-testid="photo-editor-file-input"
+            type="file"
+            id="fileSelector"
+            onChange={handlePhotoUpload}
+          />
         </div>
 
         <div>
@@ -197,19 +213,23 @@ export const PhotoEditor = () => {
             accept=".json"
             data-testid="photo-editor-json-input"
             id="configSelector"
-            onChange={handleConfigUpload}/>
+            onChange={handleConfigUpload}
+          />
         </div>
 
         {printDescription.canvas.photo && (
           <div>
             {buttons.map((btn, idx) => (
               <button
-                key={idx} onClick={btn.handler}>{btn.title}</button>
+                data-testid={btn.testId}
+                key={btn.testId}
+                onClick={btn.handler}
+              >
+                {btn.title}
+              </button>
             ))}
 
-            <button onClick={handleConfigExport}>
-              export photo config
-            </button>
+            <button onClick={handleConfigExport}>export photo config</button>
           </div>
         )}
       </div>
@@ -223,5 +243,3 @@ export const PhotoEditor = () => {
     </>
   );
 };
-
-
