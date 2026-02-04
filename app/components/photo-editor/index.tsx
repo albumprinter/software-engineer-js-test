@@ -1,13 +1,55 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, {
+	useState, useEffect, useRef, useCallback, useMemo,
+} from 'react';
 import './photo-editor.scss';
+import { clampOffset, getMovePossibilities, getMoveRanges } from './movement';
 
 const CANVAS_WIDTH_INCHES = 15;
 const CANVAS_HEIGHT_INCHES = 10;
 const PPI = 40;
+const NUDGE = 20;
 
 export const PhotoEditor = () => {
 	const [image, setImage] = useState<HTMLImageElement>();
+	const [offset, setOffset] = useState({ x: 0, y: 0 });
+	const [scale, setScale] = useState(1);
+	const [isDragging, setIsDragging] = useState(false);
+	const dragStart = useRef({ x: 0, y: 0 });
 	const canvasRef = useRef<HTMLCanvasElement>(null);
+
+	const current = useRef({
+		x: 0, y: 0, scale: 1, opacity: 0,
+	});
+
+	const getDrawDimensions = useCallback((s: number) => {
+		if (!image || !canvasRef.current) return null;
+		const canvas = canvasRef.current;
+		const canvasWidth = canvas.width;
+		const canvasHeight = canvas.height;
+		const imgWidth = image.naturalWidth;
+		const imgHeight = image.naturalHeight;
+
+		const canvasAspect = canvasWidth / canvasHeight;
+		const imgAspect = imgWidth / imgHeight;
+
+		let baseWidth: number;
+		let baseHeight: number;
+
+		if (imgAspect > canvasAspect) {
+			baseHeight = canvasHeight;
+			baseWidth = imgWidth * (canvasHeight / imgHeight);
+		} else {
+			baseWidth = canvasWidth;
+			baseHeight = imgHeight * (canvasWidth / imgWidth);
+		}
+
+		return {
+			drawWidth: baseWidth * s,
+			drawHeight: baseHeight * s,
+			canvasWidth,
+			canvasHeight,
+		};
+	}, [image]);
 
 	useEffect(() => {
 		if (canvasRef.current) {
@@ -19,39 +61,173 @@ export const PhotoEditor = () => {
 
 	useEffect(() => {
 		if (image && canvasRef.current) {
-			const canvas = canvasRef.current;
-			const ctx = canvas.getContext('2d');
-			if (!ctx) return;
+			setScale(1);
+			const dims = getDrawDimensions(1);
+			if (dims) {
+				const initialOffset = {
+					x: (dims.canvasWidth - dims.drawWidth) / 2,
+					y: (dims.canvasHeight - dims.drawHeight) / 2,
+				};
+				setOffset(initialOffset);
+				current.current = {
+					...initialOffset,
+					scale: 1,
+					opacity: 0,
+				};
+			}
+		}
+	}, [image, getDrawDimensions]);
 
-			const canvasWidth = canvas.width;
-			const canvasHeight = canvas.height;
-			const imgWidth = image.naturalWidth;
-			const imgHeight = image.naturalHeight;
+	useEffect(() => {
+		if (image) {
+			const dims = getDrawDimensions(scale);
+			if (!dims) return;
+			const ranges = getMoveRanges(
+				dims.canvasWidth,
+				dims.canvasHeight,
+				dims.drawWidth,
+				dims.drawHeight,
+			);
+			setOffset((prev) => clampOffset(prev.x, prev.y, ranges));
+		}
+	}, [getDrawDimensions, image, scale]);
 
-			const canvasAspect = canvasWidth / canvasHeight;
-			const imgAspect = imgWidth / imgHeight;
+	useEffect(() => {
+		let rafId: number;
+		const canvas = canvasRef.current;
+		const ctx = canvas?.getContext('2d');
 
-			let drawWidth: number;
-			let drawHeight: number;
-			let offsetX = 0;
-			let offsetY = 0;
+		const animate = () => {
+			if (!image || !ctx || !canvas) return;
 
-			if (imgAspect > canvasAspect) {
-				// Image is wider than canvas (landscape or just wider aspect)
-				drawHeight = canvasHeight;
-				drawWidth = imgWidth * (canvasHeight / imgHeight);
-				offsetX = (canvasWidth - drawWidth) / 2;
-			} else {
-				// Image is taller than canvas (portrait or just taller aspect)
-				drawWidth = canvasWidth;
-				drawHeight = imgHeight * (canvasWidth / imgWidth);
-				offsetY = (canvasHeight - drawHeight) / 2;
+			const lerp = (start: number, end: number, factor: number) => start + (end - start) * factor;
+			const factor = isDragging ? 1 : 0.15;
+
+			current.current.scale = lerp(current.current.scale, scale, factor);
+			current.current.opacity = lerp(current.current.opacity, 1, 0.1);
+
+			const dims = getDrawDimensions(current.current.scale);
+			if (dims) {
+				const currentRanges = getMoveRanges(
+					dims.canvasWidth,
+					dims.canvasHeight,
+					dims.drawWidth,
+					dims.drawHeight,
+				);
+				const nextX = lerp(current.current.x, offset.x, factor);
+				const nextY = lerp(current.current.y, offset.y, factor);
+				const clamped = clampOffset(nextX, nextY, currentRanges);
+
+				current.current.x = clamped.x;
+				current.current.y = clamped.y;
+
+				ctx.clearRect(0, 0, dims.canvasWidth, dims.canvasHeight);
+				ctx.globalAlpha = current.current.opacity;
+				ctx.drawImage(image, current.current.x, current.current.y, dims.drawWidth, dims.drawHeight);
 			}
 
-			ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-			ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+			rafId = requestAnimationFrame(animate);
+		};
+
+		rafId = requestAnimationFrame(animate);
+		return () => cancelAnimationFrame(rafId);
+	}, [image, offset, scale, isDragging, getDrawDimensions]);
+
+	const nudge = useCallback((dx: number, dy: number) => {
+		if (!image) return;
+		const dims = getDrawDimensions(scale);
+		if (!dims) return;
+		const {
+			canvasWidth, canvasHeight, drawWidth, drawHeight,
+		} = dims;
+		const ranges = getMoveRanges(canvasWidth, canvasHeight, drawWidth, drawHeight);
+		setOffset((prev) => clampOffset(prev.x + dx, prev.y + dy, ranges));
+	}, [image, getDrawDimensions, scale]);
+
+	const resetView = useCallback(() => {
+		if (!image) return;
+		setScale(1);
+		const dims = getDrawDimensions(1);
+		if (dims) {
+			setOffset({
+				x: (dims.canvasWidth - dims.drawWidth) / 2,
+				y: (dims.canvasHeight - dims.drawHeight) / 2,
+			});
 		}
-	}, [image]);
+	}, [image, getDrawDimensions]);
+
+	const handleMouseDown = (e: React.MouseEvent) => {
+		if (!image) return;
+		setIsDragging(true);
+		dragStart.current = { x: e.clientX, y: e.clientY };
+	};
+
+	const handleMouseMove = (e: React.MouseEvent) => {
+		if (!isDragging || !image || !canvasRef.current) return;
+
+		const dims = getDrawDimensions(scale);
+		if (!dims) return;
+		const {
+			drawWidth, drawHeight, canvasWidth, canvasHeight,
+		} = dims;
+
+		const dx = e.clientX - dragStart.current.x;
+		const dy = e.clientY - dragStart.current.y;
+
+		setOffset((prev) => {
+			let newX = prev.x + dx;
+			let newY = prev.y + dy;
+
+			// Constraints: photo should always cover the entire canvas
+			// newX + drawWidth >= canvasWidth  => newX >= canvasWidth - drawWidth
+			// newX <= 0
+			newX = Math.min(0, Math.max(canvasWidth - drawWidth, newX));
+			newY = Math.min(0, Math.max(canvasHeight - drawHeight, newY));
+
+			// Sync current values immediately for snappy drag
+			current.current.x = newX;
+			current.current.y = newY;
+
+			return { x: newX, y: newY };
+		});
+
+		dragStart.current = { x: e.clientX, y: e.clientY };
+	};
+
+	const handleMouseUp = () => {
+		setIsDragging(false);
+	};
+
+	const changeScale = useCallback((delta: number) => {
+		if (!image) return;
+		setScale((oldScale) => {
+			const newScale = Math.max(1, oldScale + delta);
+			if (newScale === oldScale) return oldScale;
+
+			const dimsOld = getDrawDimensions(oldScale);
+			const dimsNew = getDrawDimensions(newScale);
+
+			if (dimsOld && dimsNew) {
+				setOffset((prev) => {
+					const ratio = newScale / oldScale;
+					const centerX = dimsOld.canvasWidth / 2;
+					const centerY = dimsOld.canvasHeight / 2;
+
+					const nextX = centerX - (centerX - prev.x) * ratio;
+					const nextY = centerY - (centerY - prev.y) * ratio;
+
+					const ranges = getMoveRanges(
+						dimsNew.canvasWidth,
+						dimsNew.canvasHeight,
+						dimsNew.drawWidth,
+						dimsNew.drawHeight,
+					);
+					return clampOffset(nextX, nextY, ranges);
+				});
+			}
+			return newScale;
+		});
+	}, [image, getDrawDimensions]);
 
 	const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		// get all selected Files
@@ -86,6 +262,28 @@ export const PhotoEditor = () => {
 		}
 	};
 
+	const dims = getDrawDimensions(scale);
+	const ranges = dims ? getMoveRanges(
+		dims.canvasWidth,
+		dims.canvasHeight,
+		dims.drawWidth,
+		dims.drawHeight,
+	) : null;
+	const possible = (ranges && image)
+		? getMovePossibilities(offset, ranges)
+		: {
+			canLeft: false, canRight: false, canUp: false, canDown: false,
+		};
+
+	const isDefaultView = useMemo(() => {
+		if (!image || scale !== 1) return false;
+		const defaultDims = getDrawDimensions(1);
+		if (!defaultDims) return true;
+		const defaultX = (defaultDims.canvasWidth - defaultDims.drawWidth) / 2;
+		const defaultY = (defaultDims.canvasHeight - defaultDims.drawHeight) / 2;
+		return Math.abs(offset.x - defaultX) < 0.1 && Math.abs(offset.y - defaultY) < 0.1;
+	}, [image, scale, offset, getDrawDimensions]);
+
 	return (
 		<div className="photo-editor">
 			<div className="photo-editor__header">
@@ -100,14 +298,87 @@ export const PhotoEditor = () => {
 					/>
 				</label>
 			</div>
-			<div className="photo-editor__canvas-container">
-				<div className="photo-editor__canvas-badge">
-					{CANVAS_WIDTH_INCHES}
-					”x
-					{CANVAS_HEIGHT_INCHES}
-					”
+			<div className="photo-editor__main">
+				<div className="photo-editor__grid">
+					<button
+						type="button"
+						className="photo-editor__button photo-editor__button--zoom-out"
+						onClick={() => changeScale(-0.1)}
+						disabled={scale <= 1}
+						aria-label="Zoom out"
+					>
+						-
+					</button>
+					<button
+						type="button"
+						className="photo-editor__button photo-editor__button--up"
+						onClick={() => nudge(0, -NUDGE)}
+						disabled={!possible.canUp}
+						aria-label="Move up"
+					>
+						↑
+					</button>
+					<button
+						type="button"
+						className="photo-editor__button photo-editor__button--zoom-in"
+						onClick={() => changeScale(0.1)}
+						aria-label="Zoom in"
+					>
+						+
+					</button>
+					<button
+						type="button"
+						className="photo-editor__button photo-editor__button--left"
+						onClick={() => nudge(-NUDGE, 0)}
+						disabled={!possible.canLeft}
+						aria-label="Move left"
+					>
+						←
+					</button>
+					<div className="photo-editor__canvas-container">
+						<div className="photo-editor__canvas-badge">
+							{CANVAS_WIDTH_INCHES}
+							”x
+							{CANVAS_HEIGHT_INCHES}
+							”
+						</div>
+						<canvas
+							ref={canvasRef}
+							className="photo-editor__canvas"
+							onMouseDown={handleMouseDown}
+							onMouseMove={handleMouseMove}
+							onMouseUp={handleMouseUp}
+							onMouseLeave={handleMouseUp}
+						/>
+					</div>
+					<button
+						type="button"
+						className="photo-editor__button photo-editor__button--right"
+						onClick={() => nudge(NUDGE, 0)}
+						disabled={!possible.canRight}
+						aria-label="Move right"
+					>
+						→
+					</button>
+					<button
+						type="button"
+						className="photo-editor__button photo-editor__button--down"
+						onClick={() => nudge(0, NUDGE)}
+						disabled={!possible.canDown}
+						aria-label="Move down"
+					>
+						↓
+					</button>
+					<button
+						type="button"
+						className="photo-editor__button photo-editor__button--reset"
+						onClick={resetView}
+						disabled={!image || isDefaultView}
+						aria-label="Restore default view"
+					>
+						Reset
+					</button>
 				</div>
-				<canvas ref={canvasRef} className="photo-editor__canvas" />
 			</div>
 		</div>
 	);
