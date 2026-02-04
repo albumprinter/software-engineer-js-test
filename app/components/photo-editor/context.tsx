@@ -1,0 +1,161 @@
+import React, {
+	createContext, useContext, useState, useRef, useMemo,
+} from 'react';
+import { getMovePossibilities, getMoveRanges } from '@app/utils/movement';
+import { useCanvasSetup } from './hooks/useCanvasSetup';
+import { useDrawDimensions } from './hooks/useDrawDimensions';
+import { useImageInit } from './hooks/useImageInit';
+import { useClampOnScale } from './hooks/useClampOnScale';
+import { useAnimation } from './hooks/useAnimation';
+import { useMovement } from './hooks/useMovement';
+import { useDrag } from './hooks/useDrag';
+import { useZoom } from './hooks/useZoom';
+import { useResetView } from './hooks/useResetView';
+import { useImportExport } from './hooks/useImportExport';
+
+interface PhotoEditorContextType {
+	image: HTMLImageElement | undefined;
+	photoId: string | undefined;
+	offset: { x: number; y: number };
+	scale: number;
+	canvasRef: React.RefObject<HTMLCanvasElement>;
+	isDragging: boolean;
+	isDefaultView: boolean;
+	possible: {
+		canLeft: boolean;
+		canRight: boolean;
+		canUp: boolean;
+		canDown: boolean;
+	};
+	actions: {
+		onMouseDown: (e: React.MouseEvent) => void;
+		onMouseMove: (e: React.MouseEvent) => void;
+		onMouseUp: () => void;
+		move: (dx: number, dy: number) => void;
+		changeScale: (delta: number) => void;
+		resetView: () => void;
+		handlePhotoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+		handleExport: () => void;
+		handleImport: (e: React.ChangeEvent<HTMLInputElement>) => void;
+	};
+}
+
+const PhotoEditorContext = createContext<PhotoEditorContextType | null>(null);
+
+export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+	const [image, setImage] = useState<HTMLImageElement>();
+	const [photoId, setPhotoId] = useState<string>();
+	const [offset, setOffset] = useState({ x: 0, y: 0 });
+	const [scale, setScale] = useState(1);
+	const isImporting = useRef(false);
+	const canvasRef = useRef<HTMLCanvasElement>(null);
+	const current = useRef({
+		x: 0, y: 0, scale: 1, opacity: 0,
+	});
+
+	const getDrawDimensions = useDrawDimensions(image, canvasRef);
+
+	useCanvasSetup(canvasRef);
+	useImageInit(image, getDrawDimensions, setScale, setOffset, current, isImporting);
+	useClampOnScale(image, scale, getDrawDimensions, setOffset);
+
+	const move = useMovement(image, scale, getDrawDimensions, setOffset);
+	const { resetView, isDefaultView } = useResetView(
+		image,
+		scale,
+		offset,
+		getDrawDimensions,
+		setScale,
+		setOffset,
+	);
+
+	const {
+		isDragging, onMouseDown, onMouseMove, onMouseUp,
+	} = useDrag(image, scale, getDrawDimensions, setOffset, current);
+
+	useAnimation(image, offset, scale, isDragging, getDrawDimensions, canvasRef, current);
+
+	const changeScale = useZoom(image, getDrawDimensions, setScale, setOffset);
+
+	const { handlePhotoUpload, handleExport, handleImport } = useImportExport(
+		image,
+		scale,
+		offset,
+		getDrawDimensions,
+		setImage,
+		setPhotoId,
+		setScale,
+		setOffset,
+		current,
+		isImporting,
+		photoId,
+	);
+
+	const possible = useMemo(() => {
+		const dims = getDrawDimensions(scale);
+		const ranges = dims ? getMoveRanges(
+			dims.canvasWidth,
+			dims.canvasHeight,
+			dims.drawWidth,
+			dims.drawHeight,
+		) : null;
+		return (ranges && image)
+			? getMovePossibilities(offset, ranges)
+			: {
+				canLeft: false, canRight: false, canUp: false, canDown: false,
+			};
+	}, [getDrawDimensions, scale, image, offset]);
+
+	const value = useMemo(() => ({
+		image,
+		photoId,
+		offset,
+		scale,
+		canvasRef,
+		isDragging,
+		isDefaultView,
+		possible,
+		actions: {
+			onMouseDown,
+			onMouseMove,
+			onMouseUp,
+			move,
+			changeScale,
+			resetView,
+			handlePhotoUpload,
+			handleExport,
+			handleImport,
+		},
+	}), [
+		image,
+		photoId,
+		offset,
+		scale,
+		isDragging,
+		isDefaultView,
+		possible,
+		onMouseDown,
+		onMouseMove,
+		onMouseUp,
+		move,
+		changeScale,
+		resetView,
+		handlePhotoUpload,
+		handleExport,
+		handleImport,
+	]);
+
+	return (
+		<PhotoEditorContext.Provider value={value}>
+			{children}
+		</PhotoEditorContext.Provider>
+	);
+};
+
+export const usePhotoEditor = () => {
+	const context = useContext(PhotoEditorContext);
+	if (!context) {
+		throw new Error('usePhotoEditor must be used within a PhotoEditorProvider');
+	}
+	return context;
+};

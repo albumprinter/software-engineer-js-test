@@ -49,6 +49,9 @@ export default [
       "react/jsx-indent-props": ["error", "tab"],
       "no-tabs": "off",
       "react/function-component-definition": "off",
+      "react/require-default-props": "off",
+      "react/jsx-props-no-spreading": "off",
+      "no-param-reassign": ["error", { "props": false }],
     },
   },
 ];

@@ -4,7 +4,8 @@
   "private": true,
   "alias": {
     "@app/constants": "./app/constants",
-    "@app/utils/movement": "./app/utils/movement"
+    "@app/utils/movement": "./app/utils/movement",
+    "@app/utils/canvas-helpers": "./app/utils/canvas-helpers"
   },
   "scripts": {
     "start": "npx parcel serve app/index.html",
