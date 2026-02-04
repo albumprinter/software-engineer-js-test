@@ -1,0 +1,81 @@
+.photo-editor {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  min-height: 100vh;
+  background-color: #f5f7f9;
+  color: #2c3e50;
+
+  &__header {
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  &__title {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    font-weight: 300;
+  }
+
+  &__upload-label {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: #3498db;
+    color: #fff;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(52, 152, 219, 0.2);
+
+    &:hover {
+      background-color: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(52, 152, 219, 0.3);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  &__upload-input {
+    display: none;
+  }
+
+  &__canvas-container {
+    position: relative;
+    background-color: #fff;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: scale(1.02);
+    }
+  }
+
+  &__canvas-badge {
+    position: absolute;
+    top: -12px;
+    right: 20px;
+    background-color: #2ecc71;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+    z-index: 10;
+    letter-spacing: 0.5px;
+  }
+
+  &__canvas {
+    display: block;
+    border-radius: 6px;
+    max-width: 100%;
+    height: auto;
+  }
+}

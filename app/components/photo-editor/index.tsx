@@ -1,19 +1,55 @@
 import React, { useState, useEffect, useRef } from 'react';
+import './photo-editor.scss';
+
+const CANVAS_WIDTH_INCHES = 15;
+const CANVAS_HEIGHT_INCHES = 10;
+const PPI = 40;
 
 export const PhotoEditor = () => {
 	const [image, setImage] = useState<HTMLImageElement>();
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 
 	useEffect(() => {
+		if (canvasRef.current) {
+			const canvas = canvasRef.current;
+			canvas.width = CANVAS_WIDTH_INCHES * PPI;
+			canvas.height = CANVAS_HEIGHT_INCHES * PPI;
+		}
+	}, []);
+
+	useEffect(() => {
 		if (image && canvasRef.current) {
 			const canvas = canvasRef.current;
 			const ctx = canvas.getContext('2d');
-			const width = image.naturalWidth;
-			const height = image.naturalHeight;
-			canvas.width = 500;
-			canvas.height = (500 * height) / width;
+			if (!ctx) return;
 
-			ctx?.drawImage(image, 0, 0, width, height, 0, 0, canvas.width, canvas.height);
+			const canvasWidth = canvas.width;
+			const canvasHeight = canvas.height;
+			const imgWidth = image.naturalWidth;
+			const imgHeight = image.naturalHeight;
+
+			const canvasAspect = canvasWidth / canvasHeight;
+			const imgAspect = imgWidth / imgHeight;
+
+			let drawWidth: number;
+			let drawHeight: number;
+			let offsetX = 0;
+			let offsetY = 0;
+
+			if (imgAspect > canvasAspect) {
+				// Image is wider than canvas (landscape or just wider aspect)
+				drawHeight = canvasHeight;
+				drawWidth = imgWidth * (canvasHeight / imgHeight);
+				offsetX = (canvasWidth - drawWidth) / 2;
+			} else {
+				// Image is taller than canvas (portrait or just taller aspect)
+				drawWidth = canvasWidth;
+				drawHeight = imgHeight * (canvasWidth / imgWidth);
+				offsetY = (canvasHeight - drawHeight) / 2;
+			}
+
+			ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+			ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
 		}
 	}, [image]);
 
@@ -51,15 +87,28 @@ export const PhotoEditor = () => {
 	};
 
 	return (
-		<>
-			<div>
-				<h1>Photo Editor</h1>
-				<label htmlFor="fileSelector">
-					Upload Images
-					<input type="file" id="fileSelector" onChange={handlePhotoUpload} />
+		<div className="photo-editor">
+			<div className="photo-editor__header">
+				<h1 className="photo-editor__title">Photo Editor</h1>
+				<label htmlFor="fileSelector" className="photo-editor__upload-label">
+					Upload Image
+					<input
+						type="file"
+						id="fileSelector"
+						className="photo-editor__upload-input"
+						onChange={handlePhotoUpload}
+					/>
 				</label>
 			</div>
-			<canvas ref={canvasRef} />
-		</>
+			<div className="photo-editor__canvas-container">
+				<div className="photo-editor__canvas-badge">
+					{CANVAS_WIDTH_INCHES}
+					”x
+					{CANVAS_HEIGHT_INCHES}
+					”
+				</div>
+				<canvas ref={canvasRef} className="photo-editor__canvas" />
+			</div>
+		</div>
 	);
 };
