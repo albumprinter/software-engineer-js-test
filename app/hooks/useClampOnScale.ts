@@ -10,7 +10,7 @@ export const useClampOnScale = (
 		canvasWidth: number;
 		canvasHeight: number;
 	},
-	setOffset: (v: { x: number; y: number }) => void,
+	dispatch: React.Dispatch<any>,
 ) => {
 	useEffect(() => {
 		if (!image) return;
@@ -22,6 +22,9 @@ export const useClampOnScale = (
 			dims.drawWidth,
 			dims.drawHeight,
 		);
-		setOffset((prev) => clampOffset(prev.x, prev.y, ranges));
-	}, [image, scale, getDrawDimensions, setOffset]);
+		dispatch((state: any) => ({
+			...state,
+			offset: clampOffset(state.offset.x, state.offset.y, ranges),
+		}));
+	}, [image, scale, getDrawDimensions, dispatch]);
 };

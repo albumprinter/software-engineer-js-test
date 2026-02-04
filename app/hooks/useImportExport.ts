@@ -11,14 +11,10 @@ export const useImportExport = (
 		canvasWidth: number;
 		canvasHeight: number;
 	},
-	setImage: (img: HTMLImageElement | undefined) => void,
-	setPhotoId: (id: string | undefined) => void,
-	setScale: (s: number) => void,
-	setOffset: (o: { x: number; y: number }) => void,
+	dispatch: React.Dispatch<any>,
 	currentRef: React.MutableRefObject<{ x: number; y: number; scale: number; opacity: number }>,
 	isImportingRef: React.MutableRefObject<boolean>,
 	photoId: string | undefined,
-	setError: (msg: string | null) => void,
 ) => {
 	const handlePhotoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
 		const { files } = e.target;
@@ -31,15 +27,14 @@ export const useImportExport = (
 				img.src = reader.result as string;
 
 				img.onerror = () => {
-					setError('Failed to load image: possibly corrupted file');
+					dispatch({ type: 'SET_ERROR', payload: 'Failed to load image: possibly corrupted file' });
 				};
 
 				img.onload = () => {
 					isImportingRef.current = false;
-					setImage(img);
-					setError(null);
+					dispatch({ type: 'SET_IMAGE', payload: img, photoId: file.name });
+					dispatch({ type: 'SET_ERROR', payload: null });
 				};
-				setPhotoId(file.name);
 			};
 			reader.readAsDataURL(file);
 		};
@@ -54,7 +49,7 @@ export const useImportExport = (
 
 		// Clear value to allow uploading the same file again
 		e.target.value = '';
-	}, [setPhotoId, setError, isImportingRef, setImage]);
+	}, [dispatch, isImportingRef]);
 
 	const handleExport = useCallback(() => {
 		if (!image) return;
@@ -118,7 +113,7 @@ export const useImportExport = (
 				img.src = photo.src.startsWith('data:') ? photo.src : `data:image/jpeg;base64,${photo.src}`;
 
 				img.onerror = () => {
-					setError('Failed to load image from JSON');
+					dispatch({ type: 'SET_ERROR', payload: 'Failed to load image from JSON' });
 				};
 
 				img.onload = () => {
@@ -131,11 +126,9 @@ export const useImportExport = (
 						};
 
 						isImportingRef.current = true;
-						setImage(img);
-						setPhotoId(photo.id);
-						setScale(importedScale);
-						setOffset(importedOffset);
-						setError(null);
+						dispatch({ type: 'SET_IMAGE', payload: img, photoId: photo.id });
+						dispatch({ type: 'SET_VIEW', payload: { scale: importedScale, offset: importedOffset, photoId: photo.id } });
+						dispatch({ type: 'SET_ERROR', payload: null });
 
 						currentRef.current = {
 							x: importedOffset.x,
@@ -147,7 +140,7 @@ export const useImportExport = (
 				};
 			} catch (err) {
 				const message = err instanceof Error ? err.message : 'Invalid format';
-				setError(`Failed to import JSON: ${message}`);
+				dispatch({ type: 'SET_ERROR', payload: `Failed to import JSON: ${message}` });
 				// eslint-disable-next-line no-console
 				console.error(err);
 			}
@@ -157,13 +150,9 @@ export const useImportExport = (
 		e.target.value = '';
 	}, [
 		getDrawDimensions,
-		setImage,
-		setPhotoId,
-		setScale,
-		setOffset,
+		dispatch,
 		isImportingRef,
 		currentRef,
-		setError,
 	]);
 
 	return { handlePhotoUpload, handleExport, handleImport };

@@ -10,11 +10,7 @@ export const useMovement = (
 		canvasWidth: number;
 		canvasHeight: number;
 	},
-	setOffset: (
-		v:
-		| ((prev: { x: number; y: number }) => { x: number; y: number })
-		| { x: number; y: number }
-	) => void,
+	dispatch: React.Dispatch<any>,
 ) => useCallback((dx: number, dy: number) => {
 	if (!image) return;
 	const dims = getDrawDimensions(scale);
@@ -25,5 +21,8 @@ export const useMovement = (
 		dims.drawWidth,
 		dims.drawHeight,
 	);
-	setOffset((prev) => clampOffset(prev.x + dx, prev.y + dy, ranges));
-}, [image, getDrawDimensions, scale, setOffset]);
+	dispatch((state: any) => ({
+		...state,
+		offset: clampOffset(state.offset.x + dx, state.offset.y + dy, ranges),
+	}));
+}, [image, getDrawDimensions, scale, dispatch]);

@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
-import { clampOffset, getMoveRanges } from '../utils/movement';
+import { getClampedOffset } from '../utils/geometry';
+import { MIN_SCALE } from '../constants';
 
 export const useZoom = (
 	image: HTMLImageElement | undefined,
@@ -9,35 +10,40 @@ export const useZoom = (
 		canvasWidth: number;
 		canvasHeight: number;
 	},
-	setScale: React.Dispatch<React.SetStateAction<number>>,
-	setOffset: React.Dispatch<React.SetStateAction<{ x: number; y: number }>>,
+	dispatch: React.Dispatch<any>,
 ) => useCallback((delta: number) => {
 	if (!image) return;
-	setScale((oldScale) => {
-		const newScale = Math.max(1, oldScale + delta);
-		if (newScale === oldScale) return oldScale;
+	dispatch((state: any) => {
+		const oldScale = state.scale;
+		const newScale = Math.max(MIN_SCALE, oldScale + delta);
+		if (newScale === oldScale) return state;
 
 		const dimsOld = getDrawDimensions(oldScale);
 		const dimsNew = getDrawDimensions(newScale);
 
 		if (dimsOld && dimsNew) {
-			setOffset((prev) => {
-				const ratio = newScale / oldScale;
-				const centerX = dimsOld.canvasWidth / 2;
-				const centerY = dimsOld.canvasHeight / 2;
+			const ratio = newScale / oldScale;
+			const centerX = dimsOld.canvasWidth / 2;
+			const centerY = dimsOld.canvasHeight / 2;
 
-				const nextX = centerX - (centerX - prev.x) * ratio;
-				const nextY = centerY - (centerY - prev.y) * ratio;
+			const nextX = centerX - (centerX - state.offset.x) * ratio;
+			const nextY = centerY - (centerY - state.offset.y) * ratio;
 
-				const ranges = getMoveRanges(
-					dimsNew.canvasWidth,
-					dimsNew.canvasHeight,
-					dimsNew.drawWidth,
-					dimsNew.drawHeight,
-				);
-				return clampOffset(nextX, nextY, ranges);
-			});
+			const clamped = getClampedOffset(
+				image,
+				dimsNew.canvasWidth,
+				dimsNew.canvasHeight,
+				newScale,
+				nextX,
+				nextY,
+			);
+
+			return {
+				...state,
+				scale: newScale,
+				offset: clamped,
+			};
 		}
-		return newScale;
+		return { ...state, scale: newScale };
 	});
-}, [image, getDrawDimensions, setScale, setOffset]);
+}, [image, getDrawDimensions, dispatch]);

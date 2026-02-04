@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
 import { clampOffset, getMoveRanges } from '../utils/movement';
+import {
+	ANIMATION_FACTOR, DRAG_FACTOR, OPACITY_FACTOR, EPSILON,
+} from '../constants';
 
 export const useAnimation = (
 	image: HTMLImageElement | undefined,
@@ -26,10 +29,10 @@ export const useAnimation = (
 
 		const animate = () => {
 			const lerp = (start: number, end: number, factor: number) => start + (end - start) * factor;
-			const factor = isDragging ? 1 : 0.15;
+			const factor = isDragging ? DRAG_FACTOR : ANIMATION_FACTOR;
 
 			const targetOpacity = 1;
-			const opacityFactor = 0.1;
+			const opacityFactor = OPACITY_FACTOR;
 
 			currentRef.current.scale = lerp(currentRef.current.scale, scale, factor);
 			currentRef.current.opacity = lerp(currentRef.current.opacity, targetOpacity, opacityFactor);
@@ -61,7 +64,7 @@ export const useAnimation = (
 			}
 
 			// Continue animation if we haven't reached targets
-			const epsilon = 0.001;
+			const epsilon = EPSILON;
 			const isAnimating = Math.abs(currentRef.current.x - offset.x) > epsilon
 				|| Math.abs(currentRef.current.y - offset.y) > epsilon
 				|| Math.abs(currentRef.current.scale - scale) > epsilon

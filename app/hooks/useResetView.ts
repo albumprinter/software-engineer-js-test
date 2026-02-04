@@ -10,20 +10,13 @@ export const useResetView = (
 		canvasWidth: number;
 		canvasHeight: number;
 	},
-	setScale: (v: number) => void,
-	setOffset: (v: { x: number; y: number }) => void,
+	dispatch: React.Dispatch<any>,
+	canvasRef: React.RefObject<HTMLCanvasElement>,
 ) => {
 	const resetView = useCallback(() => {
-		if (!image) return;
-		setScale(1);
-		const dims = getDrawDimensions(1);
-		if (dims) {
-			setOffset({
-				x: (dims.canvasWidth - dims.drawWidth) / 2,
-				y: (dims.canvasHeight - dims.drawHeight) / 2,
-			});
-		}
-	}, [image, getDrawDimensions, setOffset, setScale]);
+		if (!image || !canvasRef.current) return;
+		dispatch({ type: 'RESET_VIEW', canvasWidth: canvasRef.current.width, canvasHeight: canvasRef.current.height });
+	}, [image, dispatch, canvasRef]);
 
 	const isDefaultView = useMemo(() => {
 		if (!image || scale !== 1) return false;

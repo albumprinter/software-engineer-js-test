@@ -10,7 +10,7 @@ export const useDrag = (
 		canvasWidth: number;
 		canvasHeight: number;
 	},
-	setOffset: (v: ((prev: { x: number; y: number }) => { x: number; y: number })) => void,
+	dispatch: React.Dispatch<any>,
 	currentRef: React.MutableRefObject<{ x: number; y: number; scale: number; opacity: number }>,
 ) => {
 	const [isDragging, setIsDragging] = useState(false);
@@ -33,9 +33,9 @@ export const useDrag = (
 		const dx = e.clientX - dragStart.current.x;
 		const dy = e.clientY - dragStart.current.y;
 
-		setOffset((prev) => {
-			const newX = prev.x + dx;
-			const newY = prev.y + dy;
+		dispatch((state: any) => {
+			const newX = state.offset.x + dx;
+			const newY = state.offset.y + dy;
 
 			const ranges = getMoveRanges(canvasWidth, canvasHeight, drawWidth, drawHeight);
 			const clamped = clampOffset(newX, newY, ranges);
@@ -43,11 +43,11 @@ export const useDrag = (
 			currentRef.current.x = clamped.x;
 			currentRef.current.y = clamped.y;
 
-			return clamped;
+			return { ...state, offset: clamped };
 		});
 
 		dragStart.current = { x: e.clientX, y: e.clientY };
-	}, [isDragging, image, scale, getDrawDimensions, setOffset, currentRef]);
+	}, [isDragging, image, scale, getDrawDimensions, dispatch, currentRef]);
 
 	const onMouseUp = useCallback(() => setIsDragging(false), []);
 
