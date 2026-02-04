@@ -1,9 +1,9 @@
 describe('PhotoEditor', () => {
-  it('should ...', () => {
-      // arrange
+	it('should ...', () => {
+		// arrange
 
-      // act
+		// act
 
-      // assert
-  });
+		// assert
+	});
 });

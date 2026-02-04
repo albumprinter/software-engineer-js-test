@@ -4,13 +4,26 @@
   "private": true,
   "scripts": {
     "start": "npx parcel serve app/index.html",
-    "build": "npx parcel build --public-url . app/index.html"
+    "build": "npx parcel build --public-url . app/index.html",
+    "lint": "eslint 'app/**/*.{ts,tsx}'"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.3",
+    "@eslint/js": "^9.39.2",
     "@parcel/transformer-sass": "^2.8.2",
     "@types/jest": "^29.2.4",
     "@types/react": "^18.0.26",
     "@types/react-dom": "^18.0.9",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^9.21.0",
+    "eslint-config-airbnb": "^19.0.4",
+    "eslint-config-airbnb-typescript": "^18.0.0",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.4",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^17.3.0",
     "jest": "^29.3.1",
     "parcel": "^2.8.2",
     "process": "^0.11.10",
