@@ -12,8 +12,8 @@ export const PhotoEditorHeader: React.FC = () => {
 	} = usePhotoEditorActions();
 
 	return (
-		<div className="photo-editor__header">
-			<h1 className="photo-editor__title">Photo Editor</h1>
+		<div className="photo-editor__header" data-testid="photo-editor-header">
+			<h1 className="photo-editor__title" data-testid="header-title">Photo Editor</h1>
 			{error && (
 				<Notification message={error} onClose={dismissError} />
 			)}
@@ -23,6 +23,7 @@ export const PhotoEditorHeader: React.FC = () => {
 					htmlFor="jsonSelector"
 					className="photo-editor__action-button"
 					icon={<IconUpload />}
+					testId="import-json-button"
 				>
 					Import JSON
 					<input
@@ -31,6 +32,7 @@ export const PhotoEditorHeader: React.FC = () => {
 						className="photo-editor__upload-input"
 						accept=".json"
 						onChange={handleImport}
+						data-testid="import-json-input"
 					/>
 				</Button>
 				<Button
@@ -38,6 +40,7 @@ export const PhotoEditorHeader: React.FC = () => {
 					htmlFor="fileSelector"
 					className="photo-editor__upload-label"
 					icon={<IconImport />}
+					testId="upload-image-button"
 				>
 					Upload Image
 					<input
@@ -46,6 +49,7 @@ export const PhotoEditorHeader: React.FC = () => {
 						className="photo-editor__upload-input"
 						accept="image/jpeg,image/png,image/gif"
 						onChange={handlePhotoUpload}
+						data-testid="upload-image-input"
 					/>
 				</Button>
 				<Button
@@ -53,6 +57,7 @@ export const PhotoEditorHeader: React.FC = () => {
 					onClick={handleExport}
 					disabled={!image}
 					icon={<IconExport />}
+					testId="export-json-button"
 				>
 					Export JSON
 				</Button>

@@ -15,6 +15,7 @@ interface ButtonProps {
 	ariaLabel?: string;
 	htmlFor?: string;
 	as?: 'button' | 'label';
+	testId?: string;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -31,6 +32,7 @@ export const Button: React.FC<ButtonProps> = ({
 	ariaLabel,
 	htmlFor,
 	as = 'button',
+	testId,
 }) => {
 	const commonProps = {
 		className: `${className} ${disabled ? 'disabled' : ''}`,
@@ -41,6 +43,7 @@ export const Button: React.FC<ButtonProps> = ({
 		onTouchStart,
 		onTouchEnd,
 		'aria-label': ariaLabel,
+		'data-testid': testId,
 	};
 
 	if (as === 'label') {

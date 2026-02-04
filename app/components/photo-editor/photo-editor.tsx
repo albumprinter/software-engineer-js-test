@@ -4,7 +4,7 @@ import { PhotoEditorMain } from '../main/main';
 import { PhotoEditorProvider } from '../../context/context';
 
 const PhotoEditorContent = () => (
-	<div className="photo-editor">
+	<div className="photo-editor" data-testid="photo-editor">
 		<PhotoEditorHeader />
 		<PhotoEditorMain />
 	</div>

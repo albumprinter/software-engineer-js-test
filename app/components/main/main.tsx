@@ -25,14 +25,15 @@ export const PhotoEditorMain: React.FC = () => {
 	const moveRight = useLongPress(() => move(MOVE, 0));
 
 	return (
-		<div className="photo-editor__main">
+		<div className="photo-editor__main" data-testid="photo-editor-main">
 			<div className="photo-editor__grid">
 				<Button
 					className="photo-editor__button photo-editor__button--zoom-out"
 					onClick={() => changeScale(-0.1)}
-					disabled={scale <= 1}
+					disabled={!image || scale <= 1}
 					ariaLabel="Zoom out"
 					icon={<IconZoomOut />}
+					testId="zoom-out-button"
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--up"
@@ -40,12 +41,15 @@ export const PhotoEditorMain: React.FC = () => {
 					disabled={!possible.canUp}
 					ariaLabel="Move up"
 					icon={<IconArrowUp />}
+					testId="move-up-button"
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--zoom-in"
 					onClick={() => changeScale(0.1)}
+					disabled={!image}
 					ariaLabel="Zoom in"
 					icon={<IconZoomIn />}
+					testId="zoom-in-button"
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--left"
@@ -53,9 +57,10 @@ export const PhotoEditorMain: React.FC = () => {
 					disabled={!possible.canLeft}
 					ariaLabel="Move left"
 					icon={<IconArrowLeft />}
+					testId="move-left-button"
 				/>
-				<div className="photo-editor__canvas-container">
-					<div className="photo-editor__canvas-badge">
+				<div className="photo-editor__canvas-container" data-testid="canvas-container">
+					<div className="photo-editor__canvas-badge" data-testid="canvas-badge">
 						{CANVAS_WIDTH_INCHES}
 						”x
 						{CANVAS_HEIGHT_INCHES}
@@ -68,6 +73,7 @@ export const PhotoEditorMain: React.FC = () => {
 						onMouseMove={onMouseMove}
 						onMouseUp={onMouseUp}
 						onMouseLeave={onMouseUp}
+						data-testid="photo-editor-canvas"
 					/>
 				</div>
 				<Button
@@ -76,6 +82,7 @@ export const PhotoEditorMain: React.FC = () => {
 					disabled={!possible.canRight}
 					ariaLabel="Move right"
 					icon={<IconArrowRight />}
+					testId="move-right-button"
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--down"
@@ -83,6 +90,7 @@ export const PhotoEditorMain: React.FC = () => {
 					disabled={!possible.canDown}
 					ariaLabel="Move down"
 					icon={<IconArrowDown />}
+					testId="move-down-button"
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--reset"
@@ -90,6 +98,7 @@ export const PhotoEditorMain: React.FC = () => {
 					disabled={!image || isDefaultView}
 					ariaLabel="Restore default view"
 					icon={<IconReset />}
+					testId="reset-view-button"
 				>
 					Reset
 				</Button>

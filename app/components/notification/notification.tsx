@@ -7,13 +7,14 @@ interface NotificationProps {
 }
 
 export const Notification: React.FC<NotificationProps> = ({ message, onClose }) => (
-	<div className="photo-editor__notification" role="alert" aria-live="polite">
-		<span className="photo-editor__notification-text">{message}</span>
+	<div className="photo-editor__notification" role="alert" aria-live="polite" data-testid="notification">
+		<span className="photo-editor__notification-text" data-testid="notification-message">{message}</span>
 		<button
 			type="button"
 			className="photo-editor__notification-close"
 			aria-label="Dismiss error"
 			onClick={onClose}
+			data-testid="notification-close"
 		>
 			×
 		</button>
