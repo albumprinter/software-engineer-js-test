@@ -1,0 +1,28 @@
+@import '../../styles/variables';
+
+.photo-editor {
+  &__notification {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    margin: 0 auto 16px;
+    border-radius: 8px;
+    background: rgba($color-error, 0.12);
+    border: 1px solid $color-error;
+    color: $color-error;
+    max-width: 720px;
+  }
+
+  &__notification-text { font-weight: 600; }
+
+  &__notification-close {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+}

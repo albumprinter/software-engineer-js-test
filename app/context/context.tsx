@@ -1,17 +1,17 @@
 import React, {
 	createContext, useContext, useState, useRef, useMemo,
 } from 'react';
-import { getMovePossibilities, getMoveRanges } from '@app/utils/movement';
-import { useCanvasSetup } from './hooks/useCanvasSetup';
-import { useDrawDimensions } from './hooks/useDrawDimensions';
-import { useImageInit } from './hooks/useImageInit';
-import { useClampOnScale } from './hooks/useClampOnScale';
-import { useAnimation } from './hooks/useAnimation';
-import { useMovement } from './hooks/useMovement';
-import { useDrag } from './hooks/useDrag';
-import { useZoom } from './hooks/useZoom';
-import { useResetView } from './hooks/useResetView';
-import { useImportExport } from './hooks/useImportExport';
+import { getMovePossibilities, getMoveRanges } from '../utils/movement';
+import { useCanvasSetup } from '../hooks/useCanvasSetup';
+import { useDrawDimensions } from '../hooks/useDrawDimensions';
+import { useImageInit } from '../hooks/useImageInit';
+import { useClampOnScale } from '../hooks/useClampOnScale';
+import { useAnimation } from '../hooks/useAnimation';
+import { useMovement } from '../hooks/useMovement';
+import { useDrag } from '../hooks/useDrag';
+import { useZoom } from '../hooks/useZoom';
+import { useResetView } from '../hooks/useResetView';
+import { useImportExport } from '../hooks/useImportExport';
 
 interface PhotoEditorContextType {
 	image: HTMLImageElement | undefined;
@@ -21,6 +21,7 @@ interface PhotoEditorContextType {
 	canvasRef: React.RefObject<HTMLCanvasElement>;
 	isDragging: boolean;
 	isDefaultView: boolean;
+	error: string | null;
 	possible: {
 		canLeft: boolean;
 		canRight: boolean;
@@ -37,6 +38,7 @@ interface PhotoEditorContextType {
 		handlePhotoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
 		handleExport: () => void;
 		handleImport: (e: React.ChangeEvent<HTMLInputElement>) => void;
+		dismissError: () => void;
 	};
 }
 
@@ -47,6 +49,7 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 	const [photoId, setPhotoId] = useState<string>();
 	const [offset, setOffset] = useState({ x: 0, y: 0 });
 	const [scale, setScale] = useState(1);
+	const [error, setError] = useState<string | null>(null);
 	const isImporting = useRef(false);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const current = useRef({
@@ -89,6 +92,7 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 		current,
 		isImporting,
 		photoId,
+		setError,
 	);
 
 	const possible = useMemo(() => {
@@ -114,6 +118,7 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 		canvasRef,
 		isDragging,
 		isDefaultView,
+		error,
 		possible,
 		actions: {
 			onMouseDown,
@@ -125,6 +130,7 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 			handlePhotoUpload,
 			handleExport,
 			handleImport,
+			dismissError: () => setError(null),
 		},
 	}), [
 		image,
@@ -133,6 +139,7 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 		scale,
 		isDragging,
 		isDefaultView,
+		error,
 		possible,
 		onMouseDown,
 		onMouseMove,

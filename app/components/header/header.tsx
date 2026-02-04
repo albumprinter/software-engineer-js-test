@@ -1,15 +1,22 @@
 import React from 'react';
-import { IconUpload, IconImport, IconExport } from './icons';
-import { usePhotoEditor } from './context';
-import { Button } from './button';
+import './header.scss';
+import { IconUpload, IconImport, IconExport } from '../icons';
+import { usePhotoEditor } from '../../context/context';
+import { Button } from '../button/button';
+import { Notification } from '../notification/notification';
 
 export const PhotoEditorHeader: React.FC = () => {
-	const { actions, image } = usePhotoEditor();
-	const { handlePhotoUpload, handleExport, handleImport } = actions;
+	const { actions, image, error } = usePhotoEditor();
+	const {
+		handlePhotoUpload, handleExport, handleImport, dismissError,
+	} = actions;
 
 	return (
 		<div className="photo-editor__header">
 			<h1 className="photo-editor__title">Photo Editor</h1>
+			{error && (
+				<Notification message={error} onClose={dismissError} />
+			)}
 			<div className="photo-editor__header-actions">
 				<Button
 					as="label"

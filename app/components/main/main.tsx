@@ -1,13 +1,14 @@
 import React from 'react';
+import './main.scss';
 import {
 	CANVAS_WIDTH_INCHES, CANVAS_HEIGHT_INCHES, MOVE,
-} from '@app/constants';
+} from '../../constants';
 import {
 	IconZoomIn, IconZoomOut,
 	IconArrowUp, IconArrowDown, IconArrowLeft, IconArrowRight, IconReset,
-} from './icons';
-import { usePhotoEditor } from './context';
-import { Button } from './button';
+} from '../icons';
+import { usePhotoEditor } from '../../context/context';
+import { Button } from '../button/button';
 
 export const PhotoEditorMain: React.FC = () => {
 	const {

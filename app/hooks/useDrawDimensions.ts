@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { getDrawDimensions as computeDims } from '@app/utils/canvas-helpers';
+import { getDrawDimensions as computeDims } from '../utils/canvas-helpers';
 
 export const useDrawDimensions = (
 	image?: HTMLImageElement,

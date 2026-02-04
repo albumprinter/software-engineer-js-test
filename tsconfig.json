@@ -7,9 +7,6 @@
   },
   "compilerOptions": {
     "baseUrl": ".",
-    "paths": {
-      "@app/*": ["app/*"]
-    },
     "target": "ESNext",
     "lib": ["DOM", "ESNext"],
     "skipLibCheck": true,

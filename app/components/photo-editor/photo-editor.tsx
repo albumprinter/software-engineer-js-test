@@ -1,8 +1,7 @@
 import React from 'react';
-import './photo-editor.scss';
-import { PhotoEditorHeader } from './header';
-import { PhotoEditorMain } from './main';
-import { PhotoEditorProvider } from './context';
+import { PhotoEditorHeader } from '../header/header';
+import { PhotoEditorMain } from '../main/main';
+import { PhotoEditorProvider } from '../../context/context';
 
 const PhotoEditorContent = () => (
 	<div className="photo-editor">

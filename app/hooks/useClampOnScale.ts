@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { clampOffset, getMoveRanges } from '@app/utils/movement';
+import { clampOffset, getMoveRanges } from '../utils/movement';
 
 export const useClampOnScale = (
 	image: HTMLImageElement | undefined,

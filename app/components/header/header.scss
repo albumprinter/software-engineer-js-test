@@ -1,0 +1,19 @@
+@import '../../styles/variables';
+
+.photo-editor {
+  &__header { margin-bottom: 30px; text-align: center; }
+
+  &__header-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  &__title {
+    font-size: 2.5rem;
+    margin-bottom: 25px;
+    font-weight: 300;
+    color: $color-text;
+  }
+}

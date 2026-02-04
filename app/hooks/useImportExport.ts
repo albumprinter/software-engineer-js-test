@@ -1,6 +1,6 @@
 /* eslint-disable no-mixed-spaces-and-tabs */
 import { useCallback } from 'react';
-import { CANVAS_HEIGHT_INCHES, CANVAS_WIDTH_INCHES, PPI } from '@app/constants';
+import { CANVAS_HEIGHT_INCHES, CANVAS_WIDTH_INCHES, PPI } from '../constants';
 
 export const useImportExport = (
 	image: HTMLImageElement | undefined,
@@ -18,7 +18,8 @@ export const useImportExport = (
 	setOffset: (o: { x: number; y: number }) => void,
 	currentRef: React.MutableRefObject<{ x: number; y: number; scale: number; opacity: number }>,
 	isImportingRef: React.MutableRefObject<boolean>,
-	photoId?: string,
+	photoId: string | undefined,
+	setError: (msg: string) => void,
 ) => {
 	const handlePhotoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
 		const { files } = e.target;
@@ -121,8 +122,7 @@ export const useImportExport = (
 					}
 				};
 			} catch (err) {
-				// eslint-disable-next-line no-alert
-				alert('Failed to import JSON: Invalid format');
+				setError('Failed to import JSON: Invalid format');
 				// eslint-disable-next-line no-console
 				console.error(err);
 			}
@@ -130,7 +130,16 @@ export const useImportExport = (
 		reader.readAsText(file);
 
 		e.target.value = '';
-	}, [getDrawDimensions, setImage, setPhotoId, setScale, setOffset, isImportingRef, currentRef]);
+	}, [
+		getDrawDimensions,
+		setImage,
+		setPhotoId,
+		setScale,
+		setOffset,
+		isImportingRef,
+		currentRef,
+		setError,
+	]);
 
 	return { handlePhotoUpload, handleExport, handleImport };
 };

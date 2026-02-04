@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { clampOffset, getMoveRanges } from '@app/utils/movement';
+import { clampOffset, getMoveRanges } from '../utils/movement';
 
 export const useMovement = (
 	image: HTMLImageElement | undefined,

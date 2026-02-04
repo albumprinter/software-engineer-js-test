@@ -1,0 +1,69 @@
+@import '../../styles/variables';
+
+.photo-editor {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  min-height: 100vh;
+  background-color: $color-bg;
+  color: $color-text;
+
+  &__main {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-areas:
+      "zoom-out up zoom-in"
+      "left canvas right"
+      ". down ."
+      ". reset .";
+    grid-template-columns: auto auto auto;
+    grid-template-rows: repeat(4, auto);
+    align-items: center;
+    justify-items: center;
+    gap: 25px;
+  }
+
+  &__canvas-container {
+    grid-area: canvas;
+    position: relative;
+    background-color: #fff;
+    border-radius: $border-radius-base;
+    box-shadow: $shadow-canvas;
+    transition: transform $transition-speed ease;
+
+    &:hover { transform: scale(1.02); }
+  }
+
+  &__canvas-badge {
+    position: absolute;
+    top: -12px;
+    right: 20px;
+    background-color: $color-success;
+    color: $color-text-white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: $shadow-badge;
+    z-index: 10;
+    letter-spacing: 0.5px;
+  }
+
+  &__canvas {
+    display: block;
+    border-radius: $border-radius-base;
+    max-width: 100%;
+    height: auto;
+    cursor: grab;
+
+    &:active { cursor: grabbing; }
+  }
+}

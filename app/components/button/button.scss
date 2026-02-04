@@ -1,0 +1,71 @@
+@import '../../styles/variables';
+
+.photo-editor {
+  // Common button style
+  &__upload-label,
+  &__action-button,
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    background-color: $color-primary;
+    color: $color-text-white;
+    border-radius: $border-radius-pill;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all $transition-speed ease;
+    box-shadow: $shadow-button;
+    border: none;
+    font-family: inherit;
+    text-decoration: none;
+    font-size: 1rem;
+
+    svg { flex-shrink: 0; }
+
+    &:hover:not(:disabled) {
+      background-color: $color-primary-dark;
+      transform: translateY(-2px);
+      box-shadow: $shadow-button-hover;
+    }
+
+    &:active:not(:disabled) { transform: translateY(0); }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+      background-color: $color-disabled;
+    }
+  }
+
+  &__upload-label { margin: 0; }
+  &__action-button { /* covered by common styles */ }
+  &__upload-input { display: none; }
+
+  &__button {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 24px;
+
+    &--up { grid-area: up; }
+    &--down { grid-area: down; }
+    &--left { grid-area: left; }
+    &--right { grid-area: right; }
+    &--zoom-in { grid-area: zoom-in; }
+    &--zoom-out { grid-area: zoom-out; }
+
+    &--reset {
+      grid-area: reset;
+      width: auto;
+      height: 44px;
+      padding: 0 25px;
+      border-radius: 22px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+  }
+}

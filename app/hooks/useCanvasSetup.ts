@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CANVAS_WIDTH_INCHES, CANVAS_HEIGHT_INCHES, PPI } from '@app/constants';
+import { CANVAS_WIDTH_INCHES, CANVAS_HEIGHT_INCHES, PPI } from '../constants';
 
 export const useCanvasSetup = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
 	useEffect(() => {
