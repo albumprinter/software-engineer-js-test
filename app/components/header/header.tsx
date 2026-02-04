@@ -1,15 +1,15 @@
 import React from 'react';
 import './header.scss';
 import { IconUpload, IconImport, IconExport } from '../icons';
-import { usePhotoEditor } from '../../context/context';
+import { usePhotoEditorActions, usePhotoEditorState } from '../../context/context';
 import { Button } from '../button/button';
 import { Notification } from '../notification/notification';
 
 export const PhotoEditorHeader: React.FC = () => {
-	const { actions, image, error } = usePhotoEditor();
+	const { image, error } = usePhotoEditorState();
 	const {
 		handlePhotoUpload, handleExport, handleImport, dismissError,
-	} = actions;
+	} = usePhotoEditorActions();
 
 	return (
 		<div className="photo-editor__header">

@@ -7,16 +7,16 @@ import {
 	IconZoomIn, IconZoomOut,
 	IconArrowUp, IconArrowDown, IconArrowLeft, IconArrowRight, IconReset,
 } from '../icons';
-import { usePhotoEditor } from '../../context/context';
+import { usePhotoEditorState, usePhotoEditorActions } from '../../context/context';
 import { Button } from '../button/button';
 
 export const PhotoEditorMain: React.FC = () => {
 	const {
-		image, scale, canvasRef, isDefaultView, possible, actions,
-	} = usePhotoEditor();
+		image, scale, canvasRef, isDefaultView, possible,
+	} = usePhotoEditorState();
 	const {
 		onMouseDown, onMouseMove, onMouseUp, move, changeScale, resetView,
-	} = actions;
+	} = usePhotoEditorActions();
 
 	return (
 		<div className="photo-editor__main">

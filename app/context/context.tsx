@@ -13,7 +13,20 @@ import { useZoom } from '../hooks/useZoom';
 import { useResetView } from '../hooks/useResetView';
 import { useImportExport } from '../hooks/useImportExport';
 
-interface PhotoEditorContextType {
+interface PhotoEditorActions {
+	onMouseDown: (e: React.MouseEvent) => void;
+	onMouseMove: (e: React.MouseEvent) => void;
+	onMouseUp: () => void;
+	move: (dx: number, dy: number) => void;
+	changeScale: (delta: number) => void;
+	resetView: () => void;
+	handlePhotoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+	handleExport: () => void;
+	handleImport: (e: React.ChangeEvent<HTMLInputElement>) => void;
+	dismissError: () => void;
+}
+
+interface PhotoEditorState {
 	image: HTMLImageElement | undefined;
 	photoId: string | undefined;
 	offset: { x: number; y: number };
@@ -28,21 +41,10 @@ interface PhotoEditorContextType {
 		canUp: boolean;
 		canDown: boolean;
 	};
-	actions: {
-		onMouseDown: (e: React.MouseEvent) => void;
-		onMouseMove: (e: React.MouseEvent) => void;
-		onMouseUp: () => void;
-		move: (dx: number, dy: number) => void;
-		changeScale: (delta: number) => void;
-		resetView: () => void;
-		handlePhotoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-		handleExport: () => void;
-		handleImport: (e: React.ChangeEvent<HTMLInputElement>) => void;
-		dismissError: () => void;
-	};
 }
 
-const PhotoEditorContext = createContext<PhotoEditorContextType | null>(null);
+const PhotoEditorStateContext = createContext<PhotoEditorState | null>(null);
+const PhotoEditorActionsContext = createContext<PhotoEditorActions | null>(null);
 
 export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 	const [image, setImage] = useState<HTMLImageElement>();
@@ -110,7 +112,7 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 			};
 	}, [getDrawDimensions, scale, image, offset]);
 
-	const value = useMemo(() => ({
+	const stateValue = useMemo(() => ({
 		image,
 		photoId,
 		offset,
@@ -120,18 +122,6 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 		isDefaultView,
 		error,
 		possible,
-		actions: {
-			onMouseDown,
-			onMouseMove,
-			onMouseUp,
-			move,
-			changeScale,
-			resetView,
-			handlePhotoUpload,
-			handleExport,
-			handleImport,
-			dismissError: () => setError(null),
-		},
 	}), [
 		image,
 		photoId,
@@ -141,6 +131,20 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 		isDefaultView,
 		error,
 		possible,
+	]);
+
+	const actionsValue = useMemo(() => ({
+		onMouseDown,
+		onMouseMove,
+		onMouseUp,
+		move,
+		changeScale,
+		resetView,
+		handlePhotoUpload,
+		handleExport,
+		handleImport,
+		dismissError: () => setError(null),
+	}), [
 		onMouseDown,
 		onMouseMove,
 		onMouseUp,
@@ -153,16 +157,26 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 	]);
 
 	return (
-		<PhotoEditorContext.Provider value={value}>
-			{children}
-		</PhotoEditorContext.Provider>
+		<PhotoEditorStateContext.Provider value={stateValue}>
+			<PhotoEditorActionsContext.Provider value={actionsValue}>
+				{children}
+			</PhotoEditorActionsContext.Provider>
+		</PhotoEditorStateContext.Provider>
 	);
 };
 
-export const usePhotoEditor = () => {
-	const context = useContext(PhotoEditorContext);
+export const usePhotoEditorState = () => {
+	const context = useContext(PhotoEditorStateContext);
 	if (!context) {
-		throw new Error('usePhotoEditor must be used within a PhotoEditorProvider');
+		throw new Error('usePhotoEditorState must be used within a PhotoEditorProvider');
+	}
+	return context;
+};
+
+export const usePhotoEditorActions = () => {
+	const context = useContext(PhotoEditorActionsContext);
+	if (!context) {
+		throw new Error('usePhotoEditorActions must be used within a PhotoEditorProvider');
 	}
 	return context;
 };
