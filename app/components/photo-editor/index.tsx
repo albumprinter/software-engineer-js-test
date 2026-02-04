@@ -9,25 +9,101 @@ const CANVAS_HEIGHT_INCHES = 10;
 const PPI = 40;
 const NUDGE = 20;
 
+const IconUpload = () => (
+	<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '8px' }}>
+		<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+		<polyline points="17 8 12 3 7 8" />
+		<line x1="12" y1="3" x2="12" y2="15" />
+	</svg>
+);
+
+const IconExport = () => (
+	<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '8px' }}>
+		<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+		<polyline points="7 10 12 15 17 10" />
+		<line x1="12" y1="15" x2="12" y2="3" />
+	</svg>
+);
+
+const IconImport = () => (
+	<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '8px' }}>
+		<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+		<polyline points="14 2 14 8 20 8" />
+		<path d="M12 18v-6" />
+		<polyline points="9 15 12 12 15 15" />
+	</svg>
+);
+
+const IconZoomIn = () => (
+	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+		<circle cx="11" cy="11" r="8" />
+		<line x1="21" y1="21" x2="16.65" y2="16.65" />
+		<line x1="11" y1="8" x2="11" y2="14" />
+		<line x1="8" y1="11" x2="14" y2="11" />
+	</svg>
+);
+
+const IconZoomOut = () => (
+	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+		<circle cx="11" cy="11" r="8" />
+		<line x1="21" y1="21" x2="16.65" y2="16.65" />
+		<line x1="8" y1="11" x2="14" y2="11" />
+	</svg>
+);
+
+const IconArrowUp = () => (
+	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+		<polyline points="18 15 12 9 6 15" />
+	</svg>
+);
+
+const IconArrowDown = () => (
+	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+		<polyline points="6 9 12 15 18 9" />
+	</svg>
+);
+
+const IconArrowLeft = () => (
+	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+		<polyline points="15 18 9 12 15 6" />
+	</svg>
+);
+
+const IconArrowRight = () => (
+	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+		<polyline points="9 18 15 12 9 6" />
+	</svg>
+);
+
+const IconReset = () => (
+	<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '8px' }}>
+		<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+		<polyline points="3 3 3 8 8 8" />
+	</svg>
+);
+
 export const PhotoEditor = () => {
 	const [image, setImage] = useState<HTMLImageElement>();
+	const [photoId, setPhotoId] = useState<string>();
 	const [offset, setOffset] = useState({ x: 0, y: 0 });
 	const [scale, setScale] = useState(1);
 	const [isDragging, setIsDragging] = useState(false);
 	const dragStart = useRef({ x: 0, y: 0 });
+	const isImporting = useRef(false);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 
 	const current = useRef({
 		x: 0, y: 0, scale: 1, opacity: 0,
 	});
 
-	const getDrawDimensions = useCallback((s: number) => {
-		if (!image || !canvasRef.current) return null;
+	const getDrawDimensions = useCallback((s: number, imgOverride?: HTMLImageElement) => {
+		const img = imgOverride || image;
+		if (!img || !canvasRef.current) return null;
 		const canvas = canvasRef.current;
 		const canvasWidth = canvas.width;
 		const canvasHeight = canvas.height;
-		const imgWidth = image.naturalWidth;
-		const imgHeight = image.naturalHeight;
+		const imgWidth = img.naturalWidth;
+		const imgHeight = img.naturalHeight;
 
 		const canvasAspect = canvasWidth / canvasHeight;
 		const imgAspect = imgWidth / imgHeight;
@@ -61,6 +137,10 @@ export const PhotoEditor = () => {
 
 	useEffect(() => {
 		if (image && canvasRef.current) {
+			if (isImporting.current) {
+				isImporting.current = false;
+				return;
+			}
 			setScale(1);
 			const dims = getDrawDimensions(1);
 			if (dims) {
@@ -229,38 +309,117 @@ export const PhotoEditor = () => {
 		});
 	}, [image, getDrawDimensions]);
 
-	const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-		// get all selected Files
-		const files = e.target.files as FileList;
+	const handlePhotoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+		const { files } = e.target;
+		if (!files) return;
 
 		const processFile = (file: File) => {
-			// read Image contents from file
 			const reader = new FileReader();
 			reader.onload = () => {
-				// create HTMLImageElement holding image data
 				const img = new Image();
 				img.src = reader.result as string;
-				img.onload = () => setImage(img);
+				img.onload = () => {
+					isImporting.current = false;
+					setImage(img);
+				};
+				setPhotoId(file.name);
 			};
 			reader.readAsDataURL(file);
 		};
 
 		for (let i = 0; i < files.length; i += 1) {
 			const file = files[i];
-			// check if file is valid Image (just a MIME check)
-			switch (file.type) {
-				case 'image/jpeg':
-				case 'image/png':
-				case 'image/gif': {
-					processFile(file);
-					// process just one file
-					return;
-				}
-				default:
-					break;
+			if (['image/jpeg', 'image/png', 'image/gif'].includes(file.type)) {
+				processFile(file);
+				break;
 			}
 		}
-	};
+
+		// Clear value to allow uploading the same file again
+
+		e.target.value = '';
+	}, []);
+
+	const handleExport = useCallback(() => {
+		if (!image) return;
+		const dims = getDrawDimensions(scale);
+		if (!dims) return;
+		const dataUrl = image.src;
+		const base64 = dataUrl.startsWith('data:') ? dataUrl.split(',')[1] : dataUrl;
+		const exportData = {
+			canvas: {
+				width: CANVAS_WIDTH_INCHES,
+				height: CANVAS_HEIGHT_INCHES,
+				photo: {
+					id: photoId || 'photo',
+					src: base64,
+					width: +(dims.drawWidth / PPI).toFixed(4),
+					height: +(dims.drawHeight / PPI).toFixed(4),
+					x: +(offset.x / PPI).toFixed(4),
+					y: +(offset.y / PPI).toFixed(4),
+				},
+			},
+		};
+		const json = JSON.stringify(exportData, null, 2);
+		const blob = new Blob([json], { type: 'application/json' });
+		const url = URL.createObjectURL(blob);
+		const a = document.body.appendChild(document.createElement('a'));
+		a.href = url;
+		a.download = 'print-description.json';
+		a.click();
+		a.remove();
+		URL.revokeObjectURL(url);
+	}, [image, scale, offset, getDrawDimensions, photoId]);
+
+	const handleImport = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+
+		const reader = new FileReader();
+		reader.onload = () => {
+			try {
+				const data = JSON.parse(reader.result as string);
+				if (!data.canvas || !data.canvas.photo) {
+					throw new Error('Invalid JSON format');
+				}
+				const { photo } = data.canvas;
+
+				const img = new Image();
+				img.src = photo.src.startsWith('data:') ? photo.src : `data:image/jpeg;base64,${photo.src}`;
+
+				img.onload = () => {
+					const dimsBase = getDrawDimensions(1, img);
+					if (dimsBase) {
+						const importedScale = (photo.width * PPI) / dimsBase.drawWidth;
+						const importedOffset = {
+							x: photo.x * PPI,
+							y: photo.y * PPI,
+						};
+
+						isImporting.current = true;
+						setImage(img);
+						setPhotoId(photo.id);
+						setScale(importedScale);
+						setOffset(importedOffset);
+
+						current.current = {
+							x: importedOffset.x,
+							y: importedOffset.y,
+							scale: importedScale,
+							opacity: 0,
+						};
+					}
+				};
+			} catch (err) {
+				// eslint-disable-next-line no-alert
+				alert('Failed to import JSON: Invalid format');
+				console.error(err);
+			}
+		};
+		reader.readAsText(file);
+
+		e.target.value = '';
+	}, [getDrawDimensions]);
 
 	const dims = getDrawDimensions(scale);
 	const ranges = dims ? getMoveRanges(
@@ -288,15 +447,39 @@ export const PhotoEditor = () => {
 		<div className="photo-editor">
 			<div className="photo-editor__header">
 				<h1 className="photo-editor__title">Photo Editor</h1>
-				<label htmlFor="fileSelector" className="photo-editor__upload-label">
-					Upload Image
-					<input
-						type="file"
-						id="fileSelector"
-						className="photo-editor__upload-input"
-						onChange={handlePhotoUpload}
-					/>
-				</label>
+				<div className="photo-editor__header-actions">
+					<label htmlFor="jsonSelector" className="photo-editor__action-button">
+						<IconUpload />
+						Import JSON
+						<input
+							type="file"
+							id="jsonSelector"
+							className="photo-editor__upload-input"
+							accept=".json"
+							onChange={handleImport}
+						/>
+					</label>
+					<label htmlFor="fileSelector" className="photo-editor__upload-label">
+						<IconImport />
+						Upload Image
+						<input
+							type="file"
+							id="fileSelector"
+							className="photo-editor__upload-input"
+							accept="image/jpeg,image/png,image/gif"
+							onChange={handlePhotoUpload}
+						/>
+					</label>
+					<button
+						type="button"
+						className="photo-editor__action-button"
+						onClick={handleExport}
+						disabled={!image}
+					>
+						<IconExport />
+						Export JSON
+					</button>
+				</div>
 			</div>
 			<div className="photo-editor__main">
 				<div className="photo-editor__grid">
@@ -307,7 +490,7 @@ export const PhotoEditor = () => {
 						disabled={scale <= 1}
 						aria-label="Zoom out"
 					>
-						-
+						<IconZoomOut />
 					</button>
 					<button
 						type="button"
@@ -316,7 +499,7 @@ export const PhotoEditor = () => {
 						disabled={!possible.canUp}
 						aria-label="Move up"
 					>
-						↑
+						<IconArrowUp />
 					</button>
 					<button
 						type="button"
@@ -324,7 +507,7 @@ export const PhotoEditor = () => {
 						onClick={() => changeScale(0.1)}
 						aria-label="Zoom in"
 					>
-						+
+						<IconZoomIn />
 					</button>
 					<button
 						type="button"
@@ -333,7 +516,7 @@ export const PhotoEditor = () => {
 						disabled={!possible.canLeft}
 						aria-label="Move left"
 					>
-						←
+						<IconArrowLeft />
 					</button>
 					<div className="photo-editor__canvas-container">
 						<div className="photo-editor__canvas-badge">
@@ -358,7 +541,7 @@ export const PhotoEditor = () => {
 						disabled={!possible.canRight}
 						aria-label="Move right"
 					>
-						→
+						<IconArrowRight />
 					</button>
 					<button
 						type="button"
@@ -367,7 +550,7 @@ export const PhotoEditor = () => {
 						disabled={!possible.canDown}
 						aria-label="Move down"
 					>
-						↓
+						<IconArrowDown />
 					</button>
 					<button
 						type="button"
@@ -376,6 +559,7 @@ export const PhotoEditor = () => {
 						disabled={!image || isDefaultView}
 						aria-label="Restore default view"
 					>
+						<IconReset />
 						Reset
 					</button>
 				</div>
