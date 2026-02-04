@@ -9,6 +9,7 @@ import {
 } from '../icons';
 import { usePhotoEditorState, usePhotoEditorActions } from '../../context/context';
 import { Button } from '../button/button';
+import { useLongPress } from '../../hooks/useLongPress';
 
 export const PhotoEditorMain: React.FC = () => {
 	const {
@@ -17,6 +18,11 @@ export const PhotoEditorMain: React.FC = () => {
 	const {
 		onMouseDown, onMouseMove, onMouseUp, move, changeScale, resetView,
 	} = usePhotoEditorActions();
+
+	const moveUp = useLongPress(() => move(0, -MOVE));
+	const moveDown = useLongPress(() => move(0, MOVE));
+	const moveLeft = useLongPress(() => move(-MOVE, 0));
+	const moveRight = useLongPress(() => move(MOVE, 0));
 
 	return (
 		<div className="photo-editor__main">
@@ -30,7 +36,7 @@ export const PhotoEditorMain: React.FC = () => {
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--up"
-					onClick={() => move(0, -MOVE)}
+					{...moveUp}
 					disabled={!possible.canUp}
 					ariaLabel="Move up"
 					icon={<IconArrowUp />}
@@ -43,7 +49,7 @@ export const PhotoEditorMain: React.FC = () => {
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--left"
-					onClick={() => move(-MOVE, 0)}
+					{...moveLeft}
 					disabled={!possible.canLeft}
 					ariaLabel="Move left"
 					icon={<IconArrowLeft />}
@@ -66,14 +72,14 @@ export const PhotoEditorMain: React.FC = () => {
 				</div>
 				<Button
 					className="photo-editor__button photo-editor__button--right"
-					onClick={() => move(MOVE, 0)}
+					{...moveRight}
 					disabled={!possible.canRight}
 					ariaLabel="Move right"
 					icon={<IconArrowRight />}
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--down"
-					onClick={() => move(0, MOVE)}
+					{...moveDown}
 					disabled={!possible.canDown}
 					ariaLabel="Move down"
 					icon={<IconArrowDown />}

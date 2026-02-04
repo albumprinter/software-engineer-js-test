@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback } from 'react';
+import { getMoveRanges, clampOffset } from '../utils/movement';
 
 export const useDrag = (
 	image: HTMLImageElement | undefined,
@@ -15,13 +16,13 @@ export const useDrag = (
 	const [isDragging, setIsDragging] = useState(false);
 	const dragStart = useRef({ x: 0, y: 0 });
 
-	const onMouseDown = (e: React.MouseEvent) => {
+	const onMouseDown = useCallback((e: React.MouseEvent) => {
 		if (!image) return;
 		setIsDragging(true);
 		dragStart.current = { x: e.clientX, y: e.clientY };
-	};
+	}, [image]);
 
-	const onMouseMove = (e: React.MouseEvent) => {
+	const onMouseMove = useCallback((e: React.MouseEvent) => {
 		if (!isDragging || !image) return;
 		const dims = getDrawDimensions(scale);
 		if (!dims) return;
@@ -33,22 +34,22 @@ export const useDrag = (
 		const dy = e.clientY - dragStart.current.y;
 
 		setOffset((prev) => {
-			let newX = prev.x + dx;
-			let newY = prev.y + dy;
+			const newX = prev.x + dx;
+			const newY = prev.y + dy;
 
-			newX = Math.min(0, Math.max(canvasWidth - drawWidth, newX));
-			newY = Math.min(0, Math.max(canvasHeight - drawHeight, newY));
+			const ranges = getMoveRanges(canvasWidth, canvasHeight, drawWidth, drawHeight);
+			const clamped = clampOffset(newX, newY, ranges);
 
-			currentRef.current.x = newX;
-			currentRef.current.y = newY;
+			currentRef.current.x = clamped.x;
+			currentRef.current.y = clamped.y;
 
-			return { x: newX, y: newY };
+			return clamped;
 		});
 
 		dragStart.current = { x: e.clientX, y: e.clientY };
-	};
+	}, [isDragging, image, scale, getDrawDimensions, setOffset, currentRef]);
 
-	const onMouseUp = () => setIsDragging(false);
+	const onMouseUp = useCallback(() => setIsDragging(false), []);
 
 	return {
 		isDragging, onMouseDown, onMouseMove, onMouseUp,

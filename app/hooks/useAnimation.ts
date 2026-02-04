@@ -16,18 +16,23 @@ export const useAnimation = (
 	currentRef: React.MutableRefObject<{ x: number; y: number; scale: number; opacity: number }>,
 ) => {
 	useEffect(() => {
-		let rafId: number;
 		const canvas = canvasRef.current;
 		const ctx = canvas?.getContext('2d');
+		if (!image || !ctx || !canvas) {
+			return () => {};
+		}
+
+		let rafId: number;
 
 		const animate = () => {
-			if (!image || !ctx || !canvas) return;
-
 			const lerp = (start: number, end: number, factor: number) => start + (end - start) * factor;
 			const factor = isDragging ? 1 : 0.15;
 
+			const targetOpacity = 1;
+			const opacityFactor = 0.1;
+
 			currentRef.current.scale = lerp(currentRef.current.scale, scale, factor);
-			currentRef.current.opacity = lerp(currentRef.current.opacity, 1, 0.1);
+			currentRef.current.opacity = lerp(currentRef.current.opacity, targetOpacity, opacityFactor);
 
 			const dims = getDrawDimensions(currentRef.current.scale);
 			if (dims) {
@@ -55,7 +60,17 @@ export const useAnimation = (
 				);
 			}
 
-			rafId = requestAnimationFrame(animate);
+			// Continue animation if we haven't reached targets
+			const epsilon = 0.001;
+			const isAnimating = Math.abs(currentRef.current.x - offset.x) > epsilon
+				|| Math.abs(currentRef.current.y - offset.y) > epsilon
+				|| Math.abs(currentRef.current.scale - scale) > epsilon
+				|| Math.abs(currentRef.current.opacity - targetOpacity) > epsilon
+				|| isDragging;
+
+			if (isAnimating) {
+				rafId = requestAnimationFrame(animate);
+			}
 		};
 
 		rafId = requestAnimationFrame(animate);

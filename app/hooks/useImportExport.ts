@@ -1,4 +1,3 @@
-/* eslint-disable no-mixed-spaces-and-tabs */
 import { useCallback } from 'react';
 import { CANVAS_HEIGHT_INCHES, CANVAS_WIDTH_INCHES, PPI } from '../constants';
 
@@ -19,7 +18,7 @@ export const useImportExport = (
 	currentRef: React.MutableRefObject<{ x: number; y: number; scale: number; opacity: number }>,
 	isImportingRef: React.MutableRefObject<boolean>,
 	photoId: string | undefined,
-	setError: (msg: string) => void,
+	setError: (msg: string | null) => void,
 ) => {
 	const handlePhotoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
 		const { files } = e.target;
@@ -30,9 +29,15 @@ export const useImportExport = (
 			reader.onload = () => {
 				const img = new Image();
 				img.src = reader.result as string;
+
+				img.onerror = () => {
+					setError('Failed to load image: possibly corrupted file');
+				};
+
 				img.onload = () => {
- 				isImportingRef.current = false;
+					isImportingRef.current = false;
 					setImage(img);
+					setError(null);
 				};
 				setPhotoId(file.name);
 			};
@@ -49,7 +54,7 @@ export const useImportExport = (
 
 		// Clear value to allow uploading the same file again
 		e.target.value = '';
-	}, [setImage, setPhotoId, isImportingRef]);
+	}, [setPhotoId, setError, isImportingRef, setImage]);
 
 	const handleExport = useCallback(() => {
 		if (!image) return;
@@ -90,13 +95,31 @@ export const useImportExport = (
 		reader.onload = () => {
 			try {
 				const data = JSON.parse(reader.result as string);
-				if (!data.canvas || !data.canvas.photo) {
-					throw new Error('Invalid JSON format');
+
+				// Strict JSON validation
+				if (
+					!data?.canvas
+					|| typeof data.canvas.width !== 'number'
+					|| typeof data.canvas.height !== 'number'
+					|| !data.canvas.photo
+					|| typeof data.canvas.photo.id !== 'string'
+					|| typeof data.canvas.photo.src !== 'string'
+					|| typeof data.canvas.photo.width !== 'number'
+					|| typeof data.canvas.photo.height !== 'number'
+					|| typeof data.canvas.photo.x !== 'number'
+					|| typeof data.canvas.photo.y !== 'number'
+				) {
+					throw new Error('Invalid JSON format: missing or incorrect field types');
 				}
+
 				const { photo } = data.canvas;
 
 				const img = new Image();
 				img.src = photo.src.startsWith('data:') ? photo.src : `data:image/jpeg;base64,${photo.src}`;
+
+				img.onerror = () => {
+					setError('Failed to load image from JSON');
+				};
 
 				img.onload = () => {
 					const dimsBase = getDrawDimensions(1, img);
@@ -107,13 +130,14 @@ export const useImportExport = (
 							y: photo.y * PPI,
 						};
 
- 					isImportingRef.current = true;
+						isImportingRef.current = true;
 						setImage(img);
 						setPhotoId(photo.id);
 						setScale(importedScale);
- 					setOffset(importedOffset);
+						setOffset(importedOffset);
+						setError(null);
 
- 					currentRef.current = {
+						currentRef.current = {
 							x: importedOffset.x,
 							y: importedOffset.y,
 							scale: importedScale,
@@ -122,7 +146,8 @@ export const useImportExport = (
 					}
 				};
 			} catch (err) {
-				setError('Failed to import JSON: Invalid format');
+				const message = err instanceof Error ? err.message : 'Invalid format';
+				setError(`Failed to import JSON: ${message}`);
 				// eslint-disable-next-line no-console
 				console.error(err);
 			}

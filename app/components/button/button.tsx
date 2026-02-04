@@ -6,6 +6,11 @@ interface ButtonProps {
 	icon?: React.ReactNode;
 	className?: string;
 	onClick?: (e: React.MouseEvent | React.KeyboardEvent) => void;
+	onMouseDown?: (e: React.MouseEvent) => void;
+	onMouseUp?: (e: React.MouseEvent) => void;
+	onMouseLeave?: (e: React.MouseEvent) => void;
+	onTouchStart?: (e: React.TouchEvent) => void;
+	onTouchEnd?: (e: React.TouchEvent) => void;
 	disabled?: boolean;
 	ariaLabel?: string;
 	htmlFor?: string;
@@ -17,14 +22,24 @@ export const Button: React.FC<ButtonProps> = ({
 	icon,
 	className = '',
 	onClick,
+	onMouseDown,
+	onMouseUp,
+	onMouseLeave,
+	onTouchStart,
+	onTouchEnd,
 	disabled,
 	ariaLabel,
 	htmlFor,
 	as = 'button',
 }) => {
 	const commonProps = {
-		className,
+		className: `${className} ${disabled ? 'disabled' : ''}`,
 		onClick,
+		onMouseDown,
+		onMouseUp,
+		onMouseLeave,
+		onTouchStart,
+		onTouchEnd,
 		'aria-label': ariaLabel,
 	};
 
