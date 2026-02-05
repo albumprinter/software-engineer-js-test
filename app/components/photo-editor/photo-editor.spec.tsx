@@ -1,7 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { PhotoEditor } from './photo-editor';
-import '@testing-library/jest-dom';
 
 // Mock child components to simplify testing
 jest.mock('../header/header', () => ({

@@ -1,7 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { Button } from './button';
-import '@testing-library/jest-dom';
 
 describe('Button', () => {
 	it('renders children correctly', () => {

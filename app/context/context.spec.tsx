@@ -4,7 +4,6 @@ import {
 } from '@testing-library/react';
 import { PhotoEditorProvider, usePhotoEditorState, usePhotoEditorActions } from './context';
 import { DEFAULT_SCALE } from '../constants';
-import '@testing-library/jest-dom';
 
 /*
  Mock hooks to isolate context testing if necessary, but here we want to see if they are integrated.
@@ -181,14 +180,6 @@ describe('PhotoEditorProvider', () => {
 		expect(screen.getByTestId('canRight')).toHaveTextContent('false');
 		expect(screen.getByTestId('canUp')).toHaveTextContent('false');
 		expect(screen.getByTestId('canDown')).toHaveTextContent('false');
-	});
-
-	it('calculates movement possibilities when image is present', () => {
-		// To cover lines 161-162 and more reducer branches, we can use a functional update
-		// because PhotoEditorProvider supports it in dispatch.
-		// However, we don't have direct access to dispatch.
-		// Let's mock Image and use useImageInit to set an image.
-		// Or better, since we want to cover the context, let's use a "Backdoor" component.
 	});
 
 	it('covers RESET_VIEW when no image is present', () => {

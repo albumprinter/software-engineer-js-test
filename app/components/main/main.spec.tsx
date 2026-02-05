@@ -2,7 +2,6 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import { PhotoEditorMain } from './main';
 import { usePhotoEditorState, usePhotoEditorActions } from '../../context/context';
-import '@testing-library/jest-dom';
 import { MOVE } from '../../constants';
 
 jest.mock('../../context/context');
