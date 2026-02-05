@@ -6,7 +6,7 @@ interface NotificationProps {
 	onClose: () => void;
 }
 
-export const Notification: React.FC<NotificationProps> = ({ message, onClose }) => (
+export const Notification: React.FC<NotificationProps> = React.memo(({ message, onClose }) => (
 	<div className="photo-editor__notification" role="alert" aria-live="polite" data-testid="notification">
 		<span className="photo-editor__notification-text" data-testid="notification-message">{message}</span>
 		<button
@@ -19,4 +19,4 @@ export const Notification: React.FC<NotificationProps> = ({ message, onClose }) 
 			×
 		</button>
 	</div>
-);
+));

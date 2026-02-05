@@ -18,7 +18,7 @@ interface ButtonProps {
 	testId?: string;
 }
 
-export const Button: React.FC<ButtonProps> = ({
+export const Button: React.FC<ButtonProps> = React.memo(({
 	children,
 	icon,
 	className = '',
@@ -65,4 +65,4 @@ export const Button: React.FC<ButtonProps> = ({
 			{children}
 		</button>
 	);
-};
+});

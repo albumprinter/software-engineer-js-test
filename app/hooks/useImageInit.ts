@@ -1,14 +1,9 @@
 import { useEffect } from 'react';
+import { getDefaultOffset } from '../utils/geometry';
+import { CANVAS_WIDTH_INCHES, CANVAS_HEIGHT_INCHES, PPI } from '../constants';
 
 export const useImageInit = (
 	image: HTMLImageElement | undefined,
-	getDrawDimensions: (s: number, imgOverride?: HTMLImageElement) => null | {
-		drawWidth: number;
-		drawHeight: number;
-		canvasWidth: number;
-		canvasHeight: number;
-	},
-	dispatch: React.Dispatch<any>,
 	currentRef: React.MutableRefObject<{ x: number; y: number; scale: number; opacity: number }>,
 	isImportingRef: React.MutableRefObject<boolean>,
 ) => {
@@ -18,16 +13,11 @@ export const useImageInit = (
 				isImportingRef.current = false;
 				return;
 			}
-			dispatch((state: any) => {
-				const dims = getDrawDimensions(1);
-				if (!dims) return state;
-				const initialOffset = {
-					x: (dims.canvasWidth - dims.drawWidth) / 2,
-					y: (dims.canvasHeight - dims.drawHeight) / 2,
-				};
-				currentRef.current = { ...initialOffset, scale: 1, opacity: 0 };
-				return { ...state, scale: 1, offset: initialOffset };
-			});
+			const canvasWidth = CANVAS_WIDTH_INCHES * PPI;
+			const canvasHeight = CANVAS_HEIGHT_INCHES * PPI;
+			const initialOffset = getDefaultOffset(image, canvasWidth, canvasHeight);
+
+			currentRef.current = { ...initialOffset, scale: 1, opacity: 0 };
 		}
-	}, [image, getDrawDimensions, isImportingRef, dispatch, currentRef]);
+	}, [image, isImportingRef, currentRef]);
 };

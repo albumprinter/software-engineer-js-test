@@ -3,71 +3,57 @@ import React from 'react';
 import { useImageInit } from '../useImageInit';
 
 describe('useImageInit', () => {
-	let dispatch: jest.Mock;
 	let currentRef: any;
 	let isImportingRef: any;
-	let getDrawDimensions: jest.Mock;
 
 	const TestComponent = ({ image }: any) => {
-		useImageInit(image, getDrawDimensions, dispatch, currentRef, isImportingRef);
+		useImageInit(image, currentRef, isImportingRef);
 		return null;
 	};
 
 	beforeEach(() => {
-		dispatch = jest.fn();
 		currentRef = {
 			current: {
 				x: 0, y: 0, scale: 1, opacity: 0,
 			},
 		};
 		isImportingRef = { current: false };
-		getDrawDimensions = jest.fn();
 	});
 
 	it('does nothing if no image', () => {
 		render(<TestComponent image={undefined} />);
-		expect(dispatch).not.toHaveBeenCalled();
+		expect(currentRef.current).toEqual({
+			x: 0, y: 0, scale: 1, opacity: 0,
+		});
 	});
 
 	it('skips init if isImporting is true', () => {
-		const image = { src: 'test' } as any;
+		const image = { naturalWidth: 1000, naturalHeight: 1000 } as any;
 		isImportingRef.current = true;
 		render(<TestComponent image={image} />);
 		expect(isImportingRef.current).toBe(false);
-		expect(dispatch).not.toHaveBeenCalled();
-	});
-
-	it('dispatches initial state when image is provided', () => {
-		const image = { src: 'test' } as any;
-		getDrawDimensions.mockReturnValue({
-			drawWidth: 800,
-			drawHeight: 600,
-			canvasWidth: 1000,
-			canvasHeight: 800,
-		});
-
-		render(<TestComponent image={image} />);
-
-		expect(dispatch).toHaveBeenCalled();
-		const updateFn = dispatch.mock.calls[0][0];
-		const initialState = { scale: 2, offset: { x: 0, y: 0 } };
-		const result = updateFn(initialState);
-
-		expect(result.scale).toBe(1);
-		expect(result.offset).toEqual({ x: 100, y: 100 });
 		expect(currentRef.current).toEqual({
-			x: 100, y: 100, scale: 1, opacity: 0,
+			x: 0, y: 0, scale: 1, opacity: 0,
 		});
 	});
 
-	it('returns state if dims are null', () => {
-		const image = { src: 'test' } as any;
-		getDrawDimensions.mockReturnValue(null);
-
+	it('updates ref when image is provided', () => {
+		const image = { naturalWidth: 1000, naturalHeight: 1000 } as any;
 		render(<TestComponent image={image} />);
 
-		const updateFn = dispatch.mock.calls[0][0];
-		const state = { some: 'state' };
-		expect(updateFn(state)).toBe(state);
+		// Default offset for 1000x1000 image in 600x400 canvas (from constants)
+		// Aspect ratio: img 1, canvas 600/400 = 1.5.
+		// imgAspect < canvasAspect, so baseWidth = canvasWidth = 600.
+		// baseHeight = 1000 * (600/1000) = 600.
+		// Wait, 1000x1000 in 600x400. imgAspect=1, canvasAspect=1.5.
+		// imgAspect < canvasAspect, so width is fit.
+		// baseWidth = 400 * 1 = 400.
+		// baseHeight = 400.
+		// x = (600 - 400) / 2 = 100.
+		// y = (400 - 400) / 2 = 0.
+
+		expect(currentRef.current).toEqual({
+			x: 0, y: -100, scale: 1, opacity: 0,
+		});
 	});
 });

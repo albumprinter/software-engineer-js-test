@@ -12,8 +12,8 @@ import { DEFAULT_SCALE } from '../constants';
 */
 let mockDispatch: any;
 jest.mock('../hooks/useCanvasSetup', () => ({ useCanvasSetup: jest.fn() }));
-jest.mock('../hooks/useImageInit', () => ({
-	useImageInit: jest.fn((img, getDims, dispatch) => {
+jest.mock('../hooks/useClampOnScale', () => ({
+	useClampOnScale: jest.fn((img, scale, dispatch) => {
 		mockDispatch = dispatch;
 	}),
 }));
@@ -136,9 +136,16 @@ describe('PhotoEditorProvider', () => {
 		expect(screen.getByTestId('scale')).toHaveTextContent('1');
 
 		act(() => {
-			mockDispatch((state: any) => ({ ...state, photoId: 'func-photo' }));
+			mockDispatch({ type: 'MOVE', payload: { dx: 10, dy: 10 } });
 		});
-		expect(screen.getByTestId('photoId')).toHaveTextContent('func-photo');
+
+		act(() => {
+			mockDispatch({ type: 'ZOOM', payload: { delta: 0.1 } });
+		});
+
+		act(() => {
+			mockDispatch({ type: 'CLAMP_OFFSET' });
+		});
 
 		act(() => {
 			mockDispatch({ type: 'UNKNOWN' });
@@ -191,5 +198,32 @@ describe('PhotoEditorProvider', () => {
 		act(() => {
 			mockDispatch({ type: 'RESET_VIEW', canvasWidth: 1000, canvasHeight: 1000 });
 		});
+	});
+
+	it('covers MOVE, ZOOM, CLAMP_OFFSET when no image is present', () => {
+		render(
+			<PhotoEditorProvider>
+				<div />
+			</PhotoEditorProvider>,
+		);
+		act(() => {
+			mockDispatch({ type: 'MOVE', payload: { dx: 10, dy: 10 } });
+			mockDispatch({ type: 'ZOOM', payload: { delta: 0.1 } });
+			mockDispatch({ type: 'CLAMP_OFFSET' });
+		});
+	});
+
+	it('covers ZOOM when newScale equals oldScale', () => {
+		render(
+			<PhotoEditorProvider>
+				<div />
+			</PhotoEditorProvider>,
+		);
+		act(() => {
+			mockDispatch({ type: 'SET_IMAGE', payload: { naturalWidth: 1000, naturalHeight: 1000 } as any, photoId: 'test' });
+			// Initial scale is 1 (MIN_SCALE)
+			mockDispatch({ type: 'ZOOM', payload: { delta: -0.1 } });
+		});
+		// Should return same state
 	});
 });

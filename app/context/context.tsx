@@ -1,8 +1,8 @@
 import React, {
 	createContext, useContext, useReducer, useRef, useMemo,
 } from 'react';
-import { getMovePossibilities } from '../utils/movement';
-import { getGeometry, getDefaultOffset } from '../utils/geometry';
+import { getMovePossibilities, getMoveRanges, clampOffset } from '../utils/movement';
+import { getGeometry, getDefaultOffset, getClampedOffset } from '../utils/geometry';
 import { useCanvasSetup } from '../hooks/useCanvasSetup';
 import { useDrawDimensions } from '../hooks/useDrawDimensions';
 import { useImageInit } from '../hooks/useImageInit';
@@ -13,7 +13,9 @@ import { useDrag } from '../hooks/useDrag';
 import { useZoom } from '../hooks/useZoom';
 import { useResetView } from '../hooks/useResetView';
 import { useImportExport } from '../hooks/useImportExport';
-import { DEFAULT_SCALE, DEFAULT_OFFSET } from '../constants';
+import {
+	DEFAULT_SCALE, DEFAULT_OFFSET, CANVAS_WIDTH_INCHES, CANVAS_HEIGHT_INCHES, PPI, MIN_SCALE,
+} from '../constants';
 
 interface PhotoEditorActions {
 	onMouseDown: (e: React.MouseEvent) => void;
@@ -55,7 +57,9 @@ type PhotoEditorAction =
 	| { type: 'SET_VIEW'; payload: { scale: number; offset: { x: number; y: number }; photoId?: string } }
 	| { type: 'SET_ERROR'; payload: string | null }
 	| { type: 'RESET_VIEW'; canvasWidth: number; canvasHeight: number }
-	| ((state: PhotoEditorState) => PhotoEditorState);
+	| { type: 'MOVE'; payload: { dx: number; dy: number } }
+	| { type: 'ZOOM'; payload: { delta: number } }
+	| { type: 'CLAMP_OFFSET' };
 
 const initialState: PhotoEditorState = {
 	image: undefined,
@@ -66,9 +70,9 @@ const initialState: PhotoEditorState = {
 };
 
 function photoEditorReducer(state: PhotoEditorState, action: PhotoEditorAction): PhotoEditorState {
-	if (typeof action === 'function') {
-		return action(state);
-	}
+	const canvasWidth = CANVAS_WIDTH_INCHES * PPI;
+	const canvasHeight = CANVAS_HEIGHT_INCHES * PPI;
+
 	switch (action.type) {
 		case 'SET_IMAGE':
 			return {
@@ -76,6 +80,8 @@ function photoEditorReducer(state: PhotoEditorState, action: PhotoEditorAction):
 				image: action.payload,
 				photoId: action.photoId,
 				error: null,
+				scale: DEFAULT_SCALE,
+				offset: getDefaultOffset(action.payload, canvasWidth, canvasHeight),
 			};
 		case 'SET_SCALE':
 			return { ...state, scale: action.payload };
@@ -97,6 +103,56 @@ function photoEditorReducer(state: PhotoEditorState, action: PhotoEditorAction):
 				scale: DEFAULT_SCALE,
 				offset: getDefaultOffset(state.image, action.canvasWidth, action.canvasHeight),
 			};
+		case 'MOVE': {
+			if (!state.image) return state;
+			const { dims } = getGeometry(state.image, canvasWidth, canvasHeight, state.scale);
+			const ranges = getMoveRanges(canvasWidth, canvasHeight, dims.drawWidth, dims.drawHeight);
+			return {
+				...state,
+				offset: clampOffset(
+					state.offset.x + action.payload.dx,
+					state.offset.y + action.payload.dy,
+					ranges,
+				),
+			};
+		}
+		case 'ZOOM': {
+			if (!state.image) return state;
+			const { delta } = action.payload;
+			const oldScale = state.scale;
+			const newScale = Math.max(MIN_SCALE, oldScale + delta);
+			if (newScale === oldScale) return state;
+
+			const ratio = newScale / oldScale;
+			const centerX = canvasWidth / 2;
+			const centerY = canvasHeight / 2;
+
+			const nextX = centerX - (centerX - state.offset.x) * ratio;
+			const nextY = centerY - (centerY - state.offset.y) * ratio;
+
+			const clamped = getClampedOffset(
+				state.image,
+				canvasWidth,
+				canvasHeight,
+				newScale,
+				nextX,
+				nextY,
+			);
+
+			return {
+				...state,
+				scale: newScale,
+				offset: clamped,
+			};
+		}
+		case 'CLAMP_OFFSET': {
+			if (!state.image) return state;
+			const { ranges } = getGeometry(state.image, canvasWidth, canvasHeight, state.scale);
+			return {
+				...state,
+				offset: clampOffset(state.offset.x, state.offset.y, ranges),
+			};
+		}
 		default:
 			return state;
 	}
@@ -117,35 +173,35 @@ export const PhotoEditorProvider: React.FC<{ children: React.ReactNode }> = ({ c
 		x: 0, y: 0, scale: 1, opacity: 0,
 	});
 
-	const getDrawDimensions = useDrawDimensions(image, canvasRef);
+	const calcDrawDimensions = useDrawDimensions(image, canvasRef);
 
 	useCanvasSetup(canvasRef);
-	useImageInit(image, getDrawDimensions, dispatch, current, isImporting);
-	useClampOnScale(image, scale, getDrawDimensions, dispatch);
+	useImageInit(image, current, isImporting);
+	useClampOnScale(image, scale, dispatch);
 
-	const move = useMovement(image, scale, getDrawDimensions, dispatch);
+	const move = useMovement(image, dispatch);
 	const { resetView, isDefaultView } = useResetView(
 		image,
 		scale,
 		offset,
-		getDrawDimensions,
+		calcDrawDimensions,
 		dispatch,
 		canvasRef,
 	);
 
 	const {
 		isDragging, onMouseDown, onMouseMove, onMouseUp,
-	} = useDrag(image, scale, getDrawDimensions, dispatch, current);
+	} = useDrag(image, dispatch);
 
-	useAnimation(image, offset, scale, isDragging, getDrawDimensions, canvasRef, current);
+	useAnimation(image, offset, scale, isDragging, calcDrawDimensions, canvasRef, current);
 
-	const changeScale = useZoom(image, getDrawDimensions, dispatch);
+	const changeScale = useZoom(image, dispatch);
 
 	const { handlePhotoUpload, handleExport, handleImport } = useImportExport(
 		image,
 		scale,
 		offset,
-		getDrawDimensions,
+		calcDrawDimensions,
 		dispatch,
 		current,
 		isImporting,

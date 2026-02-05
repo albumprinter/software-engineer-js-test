@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useMemo } from 'react';
 
 export const useLongPress = (callback: () => void, interval = 100, delay = 500) => {
 	const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -26,7 +26,7 @@ export const useLongPress = (callback: () => void, interval = 100, delay = 500) 
 		}
 	}, []);
 
-	return {
+	return useMemo(() => ({
 		onMouseDown: start,
 		onMouseUp: stop,
 		onMouseLeave: stop,
@@ -38,5 +38,5 @@ export const useLongPress = (callback: () => void, interval = 100, delay = 500) 
 				callback();
 			}
 		},
-	};
+	}), [start, stop, callback]);
 };

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import './main.scss';
 import {
-	CANVAS_WIDTH_INCHES, CANVAS_HEIGHT_INCHES, MOVE,
+	CANVAS_WIDTH_INCHES, CANVAS_HEIGHT_INCHES, MOVE, ZOOM_STEP,
 } from '../../constants';
 import {
 	IconZoomIn, IconZoomOut,
@@ -19,20 +19,36 @@ export const PhotoEditorMain: React.FC = () => {
 		onMouseDown, onMouseMove, onMouseUp, move, changeScale, resetView,
 	} = usePhotoEditorActions();
 
-	const moveUp = useLongPress(() => move(0, -MOVE));
-	const moveDown = useLongPress(() => move(0, MOVE));
-	const moveLeft = useLongPress(() => move(-MOVE, 0));
-	const moveRight = useLongPress(() => move(MOVE, 0));
+	const moveUpCallback = useCallback(() => move(0, -MOVE), [move]);
+	const moveDownCallback = useCallback(() => move(0, MOVE), [move]);
+	const moveLeftCallback = useCallback(() => move(-MOVE, 0), [move]);
+	const moveRightCallback = useCallback(() => move(MOVE, 0), [move]);
+
+	const moveUp = useLongPress(moveUpCallback);
+	const moveDown = useLongPress(moveDownCallback);
+	const moveLeft = useLongPress(moveLeftCallback);
+	const moveRight = useLongPress(moveRightCallback);
+
+	const zoomIn = useCallback(() => changeScale(ZOOM_STEP), [changeScale]);
+	const zoomOut = useCallback(() => changeScale(-ZOOM_STEP), [changeScale]);
+
+	const zoomInIcon = useMemo(() => <IconZoomIn />, []);
+	const zoomOutIcon = useMemo(() => <IconZoomOut />, []);
+	const upIcon = useMemo(() => <IconArrowUp />, []);
+	const downIcon = useMemo(() => <IconArrowDown />, []);
+	const leftIcon = useMemo(() => <IconArrowLeft />, []);
+	const rightIcon = useMemo(() => <IconArrowRight />, []);
+	const resetIcon = useMemo(() => <IconReset />, []);
 
 	return (
 		<div className="photo-editor__main" data-testid="photo-editor-main">
 			<div className="photo-editor__grid">
 				<Button
 					className="photo-editor__button photo-editor__button--zoom-out"
-					onClick={() => changeScale(-0.1)}
+					onClick={zoomOut}
 					disabled={!image || scale <= 1}
 					ariaLabel="Zoom out"
-					icon={<IconZoomOut />}
+					icon={zoomOutIcon}
 					testId="zoom-out-button"
 				/>
 				<Button
@@ -40,15 +56,15 @@ export const PhotoEditorMain: React.FC = () => {
 					{...moveUp}
 					disabled={!possible.canUp}
 					ariaLabel="Move up"
-					icon={<IconArrowUp />}
+					icon={upIcon}
 					testId="move-up-button"
 				/>
 				<Button
 					className="photo-editor__button photo-editor__button--zoom-in"
-					onClick={() => changeScale(0.1)}
+					onClick={zoomIn}
 					disabled={!image}
 					ariaLabel="Zoom in"
-					icon={<IconZoomIn />}
+					icon={zoomInIcon}
 					testId="zoom-in-button"
 				/>
 				<Button
@@ -56,7 +72,7 @@ export const PhotoEditorMain: React.FC = () => {
 					{...moveLeft}
 					disabled={!possible.canLeft}
 					ariaLabel="Move left"
-					icon={<IconArrowLeft />}
+					icon={leftIcon}
 					testId="move-left-button"
 				/>
 				<div className="photo-editor__canvas-container" data-testid="canvas-container">
@@ -82,7 +98,7 @@ export const PhotoEditorMain: React.FC = () => {
 					{...moveRight}
 					disabled={!possible.canRight}
 					ariaLabel="Move right"
-					icon={<IconArrowRight />}
+					icon={rightIcon}
 					testId="move-right-button"
 				/>
 				<Button
@@ -90,7 +106,7 @@ export const PhotoEditorMain: React.FC = () => {
 					{...moveDown}
 					disabled={!possible.canDown}
 					ariaLabel="Move down"
-					icon={<IconArrowDown />}
+					icon={downIcon}
 					testId="move-down-button"
 				/>
 				<Button
@@ -98,7 +114,7 @@ export const PhotoEditorMain: React.FC = () => {
 					onClick={resetView}
 					disabled={!image || isDefaultView}
 					ariaLabel="Restore default view"
-					icon={<IconReset />}
+					icon={resetIcon}
 					testId="reset-view-button"
 				>
 					Reset
