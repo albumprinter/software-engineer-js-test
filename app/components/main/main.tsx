@@ -73,6 +73,7 @@ export const PhotoEditorMain: React.FC = () => {
 						onMouseMove={onMouseMove}
 						onMouseUp={onMouseUp}
 						onMouseLeave={onMouseUp}
+						aria-label="Photo editor canvas"
 						data-testid="photo-editor-canvas"
 					/>
 				</div>

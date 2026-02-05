@@ -23,6 +23,17 @@
 
     svg { flex-shrink: 0; }
 
+    &:focus,
+    &:focus-within {
+      outline: none;
+    }
+
+    &:focus-visible,
+    &:has(:focus-visible) {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
+
     &:hover:not(:disabled) {
       background-color: $color-primary-dark;
       transform: translateY(-2px);
@@ -37,11 +48,22 @@
       box-shadow: none;
       background-color: $color-disabled;
     }
+
   }
 
   &__upload-label { margin: 0; }
   &__action-button { /* covered by common styles */ }
-  &__upload-input { display: none; }
+  &__upload-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 
   &__button {
     width: 48px;

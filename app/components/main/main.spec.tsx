@@ -57,9 +57,11 @@ describe('PhotoEditorMain', () => {
 		expect(getByTestId('move-right-button')).toBeInTheDocument();
 	});
 
-	it('renders canvas', () => {
+	it('renders canvas with a11y attributes', () => {
 		const { getByTestId } = render(<PhotoEditorMain />);
-		expect(getByTestId('photo-editor-canvas')).toBeInTheDocument();
+		const canvas = getByTestId('photo-editor-canvas');
+		expect(canvas).toBeInTheDocument();
+		expect(canvas).toHaveAttribute('aria-label', 'Photo editor canvas');
 	});
 
 	it('calls changeScale when zoom buttons are clicked', () => {

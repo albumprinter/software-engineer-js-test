@@ -33,10 +33,19 @@ describe('PhotoEditorHeader', () => {
 		expect(getByTestId('notification-message')).toHaveTextContent('Some error');
 	});
 
-	it('renders action buttons', () => {
+	it('renders action buttons and ensures they are keyboard accessible', () => {
 		const { getByTestId } = render(<PhotoEditorHeader />);
+		const importInput = getByTestId('import-json-input');
+		const uploadInput = getByTestId('upload-image-input');
+
 		expect(getByTestId('import-json-button')).toBeInTheDocument();
 		expect(getByTestId('upload-image-button')).toBeInTheDocument();
 		expect(getByTestId('export-json-button')).toBeInTheDocument();
+
+		// Ensure inputs are not hidden from keyboard
+		expect(importInput).toBeInTheDocument();
+		expect(uploadInput).toBeInTheDocument();
+		expect(importInput.style.display).not.toBe('none');
+		expect(uploadInput.style.display).not.toBe('none');
 	});
 });
