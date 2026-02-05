@@ -83,4 +83,36 @@ describe('useDrag', () => {
 		});
 		expect(dispatch).not.toHaveBeenCalled();
 	});
+
+	it('should not start dragging when image is undefined', () => {
+		const { result } = renderHook(() => useDrag(
+			undefined,
+			1,
+			getDrawDimensions,
+			dispatch,
+			currentRef as any,
+		));
+		act(() => {
+			result.current.onMouseDown({ clientX: 10, clientY: 10 } as any);
+		});
+		expect(result.current.isDragging).toBe(false);
+	});
+
+	it('should not dispatch when getDrawDimensions returns null', () => {
+		const nullDims = () => null as any;
+		const { result } = renderHook(() => useDrag(
+			mockImage,
+			1,
+			nullDims,
+			dispatch,
+			currentRef as any,
+		));
+		act(() => {
+			result.current.onMouseDown({ clientX: 0, clientY: 0 } as any);
+		});
+		act(() => {
+			result.current.onMouseMove({ clientX: 5, clientY: 5 } as any);
+		});
+		expect(dispatch).not.toHaveBeenCalled();
+	});
 });

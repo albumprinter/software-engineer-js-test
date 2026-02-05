@@ -46,4 +46,21 @@ describe('useMovement', () => {
 		// offset -100-10 = -110. Within [-1000, 0].
 		expect(state.offset).toEqual({ x: -110, y: -110 });
 	});
+
+	it('should do nothing if no image', () => {
+		const { result } = renderHook(() => useMovement(undefined, 1, getDrawDimensions, dispatch));
+		act(() => {
+			result.current(10, 10);
+		});
+		expect(dispatch).not.toHaveBeenCalled();
+	});
+
+	it('should do nothing if getDrawDimensions returns null', () => {
+		const nullDims = () => null;
+		const { result } = renderHook(() => useMovement(mockImage, 1, nullDims, dispatch));
+		act(() => {
+			result.current(10, 10);
+		});
+		expect(dispatch).not.toHaveBeenCalled();
+	});
 });

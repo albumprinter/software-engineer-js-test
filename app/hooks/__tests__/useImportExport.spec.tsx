@@ -319,4 +319,90 @@ describe('useImportExport', () => {
 		fireEvent.change(getByTestId('import'), { target: { files: null } });
 		expect(dispatch).not.toHaveBeenCalled();
 	});
+
+	it('handleExport does nothing if getDrawDimensions returns null', () => {
+		getDrawDimensions.mockReturnValue(null);
+		const { getByTestId } = render(<TestComponent img={image} />);
+		fireEvent.click(getByTestId('export'));
+		expect(URL.createObjectURL).not.toHaveBeenCalled();
+	});
+
+	it('handleExport uses image.src directly if it does not start with data:', () => {
+		const nonDataImage = { src: 'http://example.com/image.png' } as any;
+		const { getByTestId } = render(<TestComponent img={nonDataImage} photoId="test-id" />);
+		fireEvent.click(getByTestId('export'));
+		expect(URL.createObjectURL).toHaveBeenCalled();
+	});
+
+	it('handleExport uses "photo" as default id if photoId is missing', () => {
+		const { getByTestId } = render(<TestComponent img={image} photoId={undefined} />);
+		fireEvent.click(getByTestId('export'));
+		expect(URL.createObjectURL).toHaveBeenCalled();
+	});
+
+	it('handleImport uses photo.src directly if it starts with data:', async () => {
+		const { getByTestId } = render(<TestComponent img={undefined} />);
+		const json = JSON.stringify({
+			canvas: {
+				width: 15,
+				height: 10,
+				photo: {
+					id: 'imported',
+					src: 'data:image/png;base64,abc',
+					width: 10,
+					height: 10,
+					x: 1,
+					y: 1,
+				},
+			},
+		});
+		const file = new File([json], 'test.json', { type: 'application/json' });
+
+		const mockReader = {
+			readAsText: jest.fn(function fn(this: any) {
+				this.onload();
+			}),
+			result: json,
+		};
+		(window as any).FileReader = jest.fn(() => mockReader);
+
+		const mockImage = {
+			onload: null as any,
+			onerror: null as any,
+			set src(val: string) {
+				expect(val).toBe('data:image/png;base64,abc');
+				setTimeout(() => this.onload(), 0);
+			},
+		};
+		(window as any).Image = jest.fn(() => mockImage);
+
+		fireEvent.change(getByTestId('import'), { target: { files: [file] } });
+
+		await act(async () => {
+			await new Promise((resolve) => { setTimeout(resolve, 10); });
+		});
+	});
+
+	it('handleImport handles non-Error exception', async () => {
+		const { getByTestId } = render(<TestComponent img={undefined} />);
+		const file = new File(['{}'], 'test.json', { type: 'application/json' });
+
+		const mockReader = {
+			readAsText: jest.fn(function fn(this: any) {
+				this.onload();
+			}),
+			result: '{}',
+		};
+		(window as any).FileReader = jest.fn(() => mockReader);
+
+		// Force JSON.parse to throw a non-Error
+		jest.spyOn(JSON, 'parse').mockImplementation(() => {
+			// eslint-disable-next-line @typescript-eslint/no-throw-literal
+			throw 'Non-error exception';
+		});
+
+		fireEvent.change(getByTestId('import'), { target: { files: [file] } });
+
+		expect(dispatch).toHaveBeenCalledWith({ type: 'SET_ERROR', payload: expect.stringContaining('Invalid format') });
+	});
 });

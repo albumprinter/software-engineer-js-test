@@ -39,4 +39,20 @@ describe('useClampOnScale', () => {
 		// 50 clamped to 0
 		expect(state.offset).toEqual({ x: 0, y: 0 });
 	});
+
+	it('should do nothing when image is undefined', () => {
+		renderHook(
+			({ scale }) => useClampOnScale(undefined, scale, getDrawDimensions, dispatch as any),
+			{ initialProps: { scale: 1 } },
+		);
+		expect(dispatch).not.toHaveBeenCalled();
+	});
+
+	it('should do nothing when getDrawDimensions returns null', () => {
+		const nullDims = () => null as any;
+		renderHook(({ scale }) => useClampOnScale(mockImage, scale, nullDims, dispatch), {
+			initialProps: { scale: 1 },
+		});
+		expect(dispatch).not.toHaveBeenCalled();
+	});
 });

@@ -74,4 +74,74 @@ describe('useLongPress', () => {
 		});
 		expect(callback).toHaveBeenCalledTimes(1);
 	});
+
+	it('should use default parameters', () => {
+		const callback = jest.fn();
+		const { result } = renderHook(() => useLongPress(callback));
+
+		act(() => {
+			result.current.onMouseDown({ button: 0 } as any);
+		});
+		expect(callback).toHaveBeenCalledTimes(1);
+
+		act(() => {
+			jest.advanceTimersByTime(500); // default delay
+			jest.advanceTimersByTime(100); // default interval
+		});
+		expect(callback).toHaveBeenCalledTimes(2);
+	});
+
+	it('should ignore non-left clicks', () => {
+		const callback = jest.fn();
+		const { result } = renderHook(() => useLongPress(callback));
+
+		act(() => {
+			result.current.onMouseDown({ button: 1 } as any);
+		});
+		expect(callback).not.toHaveBeenCalled();
+	});
+
+	it('should ignore start if already running', () => {
+		const callback = jest.fn();
+		const { result } = renderHook(() => useLongPress(callback));
+
+		act(() => {
+			result.current.onMouseDown({ button: 0 } as any);
+		});
+		expect(callback).toHaveBeenCalledTimes(1);
+
+		act(() => {
+			result.current.onMouseDown({ button: 0 } as any);
+		});
+		expect(callback).toHaveBeenCalledTimes(1); // Still 1
+	});
+
+	it('should handle touch events', () => {
+		const callback = jest.fn();
+		const { result } = renderHook(() => useLongPress(callback));
+
+		act(() => {
+			result.current.onTouchStart({} as any);
+		});
+		expect(callback).toHaveBeenCalledTimes(1);
+
+		act(() => {
+			result.current.onTouchEnd();
+		});
+
+		act(() => {
+			jest.advanceTimersByTime(1000);
+		});
+		expect(callback).toHaveBeenCalledTimes(1);
+	});
+
+	it('should ignore click with detail > 0', () => {
+		const callback = jest.fn();
+		const { result } = renderHook(() => useLongPress(callback));
+
+		act(() => {
+			result.current.onClick({ detail: 1 } as any);
+		});
+		expect(callback).not.toHaveBeenCalled();
+	});
 });

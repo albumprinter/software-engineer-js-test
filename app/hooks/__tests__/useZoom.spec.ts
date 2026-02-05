@@ -67,4 +67,13 @@ describe('useZoom', () => {
 		// dispatch is called, but it should return same state
 		expect(state.scale).toBe(1);
 	});
+
+	it('should update scale even if draw dimensions are missing', () => {
+		const nullDims = () => null as any;
+		const { result } = renderHook(() => useZoom(mockImage, nullDims, dispatch));
+		act(() => {
+			result.current(0.5);
+		});
+		expect(state.scale).toBe(1.5);
+	});
 });

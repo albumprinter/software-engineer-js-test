@@ -67,4 +67,48 @@ describe('useResetView', () => {
 		));
 		expect(result.current.isDefaultView).toBe(false);
 	});
+
+	it('resetView should do nothing if no image', () => {
+		const { result } = renderHook(() => useResetView(
+			undefined,
+			1,
+			{ x: 0, y: 0 },
+			getDrawDimensions,
+			dispatch,
+			canvasRef as any,
+		));
+		act(() => {
+			result.current.resetView();
+		});
+		expect(dispatch).not.toHaveBeenCalled();
+	});
+
+	it('resetView should do nothing if no canvasRef.current', () => {
+		const emptyRef = { current: null } as any;
+		const { result } = renderHook(() => useResetView(
+			mockImage,
+			1,
+			{ x: 0, y: 0 },
+			getDrawDimensions,
+			dispatch,
+			emptyRef,
+		));
+		act(() => {
+			result.current.resetView();
+		});
+		expect(dispatch).not.toHaveBeenCalled();
+	});
+
+	it('isDefaultView should be true if getDrawDimensions returns null', () => {
+		const nullDims = () => null as any;
+		const { result } = renderHook(() => useResetView(
+			mockImage,
+			1,
+			{ x: 0, y: 0 },
+			nullDims,
+			dispatch,
+			canvasRef as any,
+		));
+		expect(result.current.isDefaultView).toBe(true);
+	});
 });
