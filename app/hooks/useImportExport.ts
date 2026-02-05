@@ -141,8 +141,6 @@ export const useImportExport = (
 			} catch (err) {
 				const message = err instanceof Error ? err.message : 'Invalid format';
 				dispatch({ type: 'SET_ERROR', payload: `Failed to import JSON: ${message}` });
-				// eslint-disable-next-line no-console
-				console.error(err);
 			}
 		};
 		reader.readAsText(file);

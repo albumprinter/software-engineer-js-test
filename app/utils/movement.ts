@@ -12,10 +12,10 @@ export function getMoveRanges(
 	drawHeight: number,
 ): Ranges {
 	return {
-		minX: canvasWidth - drawWidth,
-		maxX: 0,
-		minY: canvasHeight - drawHeight,
-		maxY: 0,
+		minX: Math.min(0, canvasWidth - drawWidth),
+		maxX: Math.max(0, canvasWidth - drawWidth),
+		minY: Math.min(0, canvasHeight - drawHeight),
+		maxY: Math.max(0, canvasHeight - drawHeight),
 	};
 }
 
